@@ -172,3 +172,55 @@ body {
 }
 
 .animate-heart-shake { animation: heart-shake 0.45s ease-in-out; }
+
+@keyframes card-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+.animate-card-shake { animation: card-shake 0.4s ease-in-out; }
+
+@keyframes character-nod {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35%      { transform: translateY(-8px) scale(1.04); }
+  65%      { transform: translateY(2px) scale(0.98); }
+}
+
+.animate-character-nod { animation: character-nod 0.55s ease-out; }
+
+@keyframes character-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  30%      { transform: rotate(-6deg) translateY(2px); }
+  70%      { transform: rotate(4deg); }
+}
+
+.animate-character-tilt { animation: character-tilt 0.5s ease-in-out; }
+
+@keyframes duo-peek-up {
+  0%   { transform: translateY(70px); opacity: 0; }
+  70%  { transform: translateY(-6px); opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.animate-duo-peek-up { animation: duo-peek-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+@keyframes flame-drop {
+  0%   { transform: translateY(-60px) scale(0.7); opacity: 0; }
+  65%  { transform: translateY(6px) scale(1.12); opacity: 1; }
+  85%  { transform: translateY(-4px) scale(0.97); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.animate-flame-drop { animation: flame-drop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+@keyframes chest-pop {
+  0%   { transform: scale(0.85); }
+  45%  { transform: scale(1.12) translateY(-8px); }
+  75%  { transform: scale(0.97) translateY(2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.animate-chest-pop { animation: chest-pop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
