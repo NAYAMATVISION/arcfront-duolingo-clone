@@ -1,6 +1,6 @@
-"""Idempotent database seeder. Runs on startup if DB is empty."""
+"""Idempotent database seeder — French course."""
 import json
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
@@ -20,287 +20,304 @@ def _ex(lesson_id, order, type_, prompt, target, character, options, correct, ex
 
 
 GUIDEBOOK_UNIT1 = json.dumps({
-    "grammar": [
-        "Spanish nouns have gender: el (masculine), la (feminine).",
-        "Subject pronouns: yo (I), tú (you), él/ella (he/she), nosotros (we), ellos (they).",
-        "Present tense -ar verbs: hablo, hablas, habla, hablamos, hablan.",
+    "key_phrases": [
+        {"fr": "Bonjour Madame, je voudrais un thé.", "en": "Hello Madam, I would like a tea.",
+         "word_hints": {"Bonjour": "Hello", "Madame": "Madam", "je voudrais": "I would like", "un": "a", "thé": "tea"}},
+        {"fr": "Un croissant, s'il vous plaît.", "en": "A croissant, please.",
+         "word_hints": {"Un": "A", "croissant": "croissant", "s'il vous plaît": "please"}},
+        {"fr": "Oui, je voudrais un café et un croissant.", "en": "Yes, I would like a coffee and a croissant.",
+         "word_hints": {"Oui": "Yes", "je voudrais": "I would like", "un café": "a coffee", "et": "and", "un croissant": "a croissant"}},
     ],
-    "vocabulary": [
-        {"es": "hola", "en": "hello"}, {"es": "adiós", "en": "goodbye"},
-        {"es": "gracias", "en": "thank you"}, {"es": "por favor", "en": "please"},
-        {"es": "el hombre", "en": "the man"}, {"es": "la mujer", "en": "the woman"},
-        {"es": "el niño", "en": "the boy"}, {"es": "beber", "en": "to drink"},
-        {"es": "comer", "en": "to eat"}, {"es": "agua", "en": "water"},
-    ],
+    "grammar_tip": {
+        "title": "Linking with \"et\" and \"ou\"",
+        "explanation": "Use et to mean \"and\" and ou to mean \"or\" when connecting words or phrases.",
+        "rows": [
+            {"fr": "et", "en": "and"},
+            {"fr": "ou", "en": "or"},
+        ],
+        "examples": [
+            {"fr": "Un café et un thé.", "en": "A coffee and a tea."},
+            {"fr": "Un croissant ou un éclair ?", "en": "A croissant or an éclair?"},
+        ],
+    },
 })
 
 GUIDEBOOK_UNIT2 = json.dumps({
-    "grammar": [
-        "Use 'quisiera' or 'quiero' to order food politely.",
-        "Numbers 1-10: uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez.",
-        "Directions: a la derecha (right), a la izquierda (left), recto (straight).",
+    "key_phrases": [
+        {"fr": "Bonjour ! Comment vous appelez-vous ?", "en": "Hello! What is your name?"},
+        {"fr": "Je m'appelle Marie. Enchanté !", "en": "My name is Marie. Nice to meet you!"},
+        {"fr": "Comment allez-vous ?", "en": "How are you?"},
     ],
-    "vocabulary": [
-        {"es": "el café", "en": "coffee"}, {"es": "la leche", "en": "milk"},
-        {"es": "el pan", "en": "bread"}, {"es": "la cuenta", "en": "the bill"},
-        {"es": "la calle", "en": "the street"}, {"es": "el mapa", "en": "the map"},
-    ],
+    "grammar_tip": {
+        "title": "Formal vs Informal greetings",
+        "explanation": "Use vous for formal/plural and tu for informal singular.",
+        "rows": [
+            {"fr": "vous", "en": "you (formal)"},
+            {"fr": "tu", "en": "you (informal)"},
+        ],
+        "examples": [
+            {"fr": "Comment allez-vous ?", "en": "How are you? (formal)"},
+            {"fr": "Comment vas-tu ?", "en": "How are you? (informal)"},
+        ],
+    },
 })
 
 GUIDEBOOK_UNIT3 = json.dumps({
-    "grammar": [
-        "Possessives: mi (my), tu (your), su (his/her), nuestro (our).",
-        "Reflexive verbs for routines: levantarse, ducharse, acostarse.",
+    "key_phrases": [
+        {"fr": "Le train part à quelle heure ?", "en": "What time does the train leave?"},
+        {"fr": "Un billet pour Paris, s'il vous plaît.", "en": "A ticket to Paris, please."},
+        {"fr": "Je me lève à sept heures.", "en": "I get up at seven o'clock."},
     ],
-    "vocabulary": [
-        {"es": "la familia", "en": "the family"}, {"es": "el padre", "en": "the father"},
-        {"es": "la madre", "en": "the mother"}, {"es": "el hermano", "en": "the brother"},
-        {"es": "despertarse", "en": "to wake up"}, {"es": "trabajar", "en": "to work"},
-    ],
+    "grammar_tip": {
+        "title": "Reflexive verbs for daily routines",
+        "explanation": "Reflexive verbs use se/me/te before the verb.",
+        "rows": [
+            {"fr": "se lever", "en": "to get up"},
+            {"fr": "se coucher", "en": "to go to bed"},
+        ],
+        "examples": [
+            {"fr": "Je me lève tôt.", "en": "I get up early."},
+            {"fr": "Elle se couche tard.", "en": "She goes to bed late."},
+        ],
+    },
 })
 
 
-def _seed_basics1_exercises(db: Session, lessons: list):
-    """5-6 varied exercises per lesson for Basics 1."""
-    # Lesson 1
-    l = lessons[0]
+def _seed_cafe_lesson1(db: Session, lesson_id: int):
     db.add_all([
-        _ex(l.id, 1, "multiple_choice", "What does 'el hombre' mean?", "el hombre", "Duo",
-            ["the man", "the woman", "the boy", "the dog"],
-            "the man", "El = the (masculine), hombre = man."),
-        _ex(l.id, 2, "word_bank", "Translate: 'The woman drinks water.'", "La mujer bebe agua.", "Lily",
-            ["La", "mujer", "bebe", "agua", "el", "hombre", "come"],
-            ["La", "mujer", "bebe", "agua"], "bebe = drinks, agua = water."),
-        _ex(l.id, 3, "match_pairs", "Match the words.", None, "Duo",
-            {"left": ["hombre", "mujer", "niño", "agua"], "right": ["water", "boy", "man", "woman"]},
-            {"hombre": "man", "mujer": "woman", "niño": "boy", "agua": "water"}, None),
-        _ex(l.id, 4, "fill_blank", "Yo ___ agua. (drink)", "Yo bebo agua.", "Vikram",
-            ["bebo", "comes", "bebe", "como"],
-            "bebo", "Yo bebo = I drink."),
-        _ex(l.id, 5, "type_answer", "Type in Spanish: 'The man eats bread.'", "El hombre come pan.", "Duo",
-            None, "El hombre come pan.", "comer = to eat, pan = bread."),
-    ])
-    # Lesson 2
-    l = lessons[1]
-    db.add_all([
-        _ex(l.id, 1, "multiple_choice", "What does 'beber' mean?", "beber", "Zari",
-            ["to eat", "to drink", "to run", "to sleep"],
-            "to drink", "Beber = to drink."),
-        _ex(l.id, 2, "word_bank", "Translate: 'The boy eats.'", "El niño come.", "Duo",
-            ["El", "niño", "come", "La", "mujer", "bebe"],
-            ["El", "niño", "come"], "niño = boy, come = eats."),
-        _ex(l.id, 3, "fill_blank", "El hombre ___ pan. (eats)", "El hombre come pan.", "Lily",
-            ["come", "bebe", "corre", "duerme"],
-            "come", "comer = to eat."),
-        _ex(l.id, 4, "match_pairs", "Match verbs to meanings.", None, "Vikram",
-            {"left": ["beber", "comer", "correr", "dormir"], "right": ["to sleep", "to run", "to drink", "to eat"]},
-            {"beber": "to drink", "comer": "to eat", "correr": "to run", "dormir": "to sleep"}, None),
-        _ex(l.id, 5, "type_answer", "Type in Spanish: 'I drink water.'", "Yo bebo agua.", "Duo",
-            None, "Yo bebo agua.", "Yo = I, bebo = drink, agua = water."),
-        _ex(l.id, 6, "multiple_choice", "Which is correct for 'The woman eats'?", "La mujer come.", "Zari",
-            ["La mujer come.", "El mujer come.", "La mujer bebe.", "Yo mujer come."],
-            "La mujer come.", "La = the (feminine)."),
-    ])
-    # Lesson 3
-    l = lessons[2]
-    db.add_all([
-        _ex(l.id, 1, "word_bank", "Translate: 'I eat bread.'", "Yo como pan.", "Duo",
-            ["Yo", "como", "pan", "bebo", "agua", "El"],
-            ["Yo", "como", "pan"], "como = I eat."),
-        _ex(l.id, 2, "multiple_choice", "What is 'agua' in English?", "agua", "Lily",
-            ["bread", "milk", "water", "food"],
-            "water", "Agua = water."),
-        _ex(l.id, 3, "fill_blank", "___ mujer bebe leche. (The)", "La mujer bebe leche.", "Vikram",
-            ["La", "El", "Un", "Una"],
-            "La", "La = the (feminine noun)."),
-        _ex(l.id, 4, "type_answer", "Type in Spanish: 'The woman drinks milk.'", "La mujer bebe leche.", "Duo",
-            None, "La mujer bebe leche.", "leche = milk."),
-        _ex(l.id, 5, "match_pairs", "Match the phrases.", None, "Zari",
-            {"left": ["Yo bebo agua", "El hombre come pan", "La mujer bebe leche", "El niño come"],
-             "right": ["The boy eats", "I drink water", "The man eats bread", "The woman drinks milk"]},
-            {"Yo bebo agua": "I drink water", "El hombre come pan": "The man eats bread",
-             "La mujer bebe leche": "The woman drinks milk", "El niño come": "The boy eats"}, None),
+        _ex(lesson_id, 1, "multiple_choice",
+            "Which one of these is 'tea'?", "thé", "Duo",
+            {"choices": ["café", "thé", "croissant", "eau"],
+             "visual": True, "is_new_word": True},
+            "thé", "Thé = tea in French."),
+        _ex(lesson_id, 2, "word_bank",
+            "Write this in English: Bonjour, un café !", "Hello, a coffee!", "Lily",
+            {"words": ["Hello", "a", "coffee", "goodbye", "tea", "please"],
+             "is_new_word": True},
+            ["Hello", "a", "coffee"], "Bonjour = Hello, un café = a coffee."),
+        _ex(lesson_id, 3, "multiple_choice",
+            "Select the correct meaning", "bonjour", "Lily",
+            {"choices": ["café", "bonjour", "thé"], "dialogue_prompt": "hello",
+             "character": "Lily"},
+            "bonjour", "Bonjour = hello."),
+        _ex(lesson_id, 4, "word_bank",
+            "Tap what you hear", "un café", "Duo",
+            {"words": ["un", "café", "thé", "bonjour", "croissant"],
+             "is_listening": True, "audio_text": "un café", "lang": "fr-FR"},
+            ["un", "café"], "Listen carefully: un café."),
+        _ex(lesson_id, 5, "complete_chat",
+            "Complete the chat", "Bonjour !", "Lily",
+            {"speaker1": "Lily", "speaker1_text": "Bonjour !",
+             "choices": ["S'il vous plaît.", "Bonjour !"]},
+            "Bonjour !", "Reply to a greeting with a greeting."),
+        _ex(lesson_id, 6, "match_pairs",
+            "Tap the matching pairs", None, "Duo",
+            {"left": ["café", "thé", "croissant", "bonjour", "et"],
+             "right": ["and", "hello", "croissant", "coffee", "tea"]},
+            {"café": "coffee", "thé": "tea", "croissant": "croissant",
+             "bonjour": "hello", "et": "and"},
+            None),
+        _ex(lesson_id, 7, "fill_blank",
+            "Un café ___ un thé.", "et", "Vikram",
+            {"choices": ["et", "ou"], "sentence": "Un café ___ un thé."},
+            "et", "Et = and."),
+        _ex(lesson_id, 8, "multiple_choice",
+            "What does 'un croissant, s'il vous plaît' mean?",
+            "A croissant, please.", "Zari",
+            {"choices": ["A croissant, please.", "A coffee, please.",
+                         "A tea, please.", "Two croissants, please."]},
+            "A croissant, please.", "S'il vous plaît = please."),
+        _ex(lesson_id, 9, "word_bank",
+            "Write this in English: Un croissant, s'il vous plaît.",
+            "A croissant, please.", "Duo",
+            {"words": ["A", "croissant", "please", "coffee", "tea", "thank"]},
+            ["A", "croissant", "please"], "S'il vous plaît = please."),
+        _ex(lesson_id, 10, "type_answer",
+            "Write in French: A coffee and a croissant, please.",
+            "Un café et un croissant, s'il vous plaît.", "Lily",
+            None,
+            "Un café et un croissant, s'il vous plaît.",
+            "Et = and, s'il vous plaît = please."),
     ])
 
 
-def _seed_greetings_exercises(db: Session, lessons: list):
-    """Exercises for Greetings skill."""
-    # Lesson 1
-    l = lessons[0]
+def _seed_cafe_lesson2(db: Session, lesson_id: int):
     db.add_all([
-        _ex(l.id, 1, "multiple_choice", "How do you say 'Good morning' in Spanish?", "Buenos días", "Duo",
-            ["Buenos días", "Buenas noches", "Buenas tardes", "Hola"],
-            "Buenos días", "Buenos días = Good morning."),
-        _ex(l.id, 2, "word_bank", "Translate: 'Good morning, how are you?'", "Buenos días, ¿cómo estás?", "Lily",
-            ["Buenos", "días", "¿cómo", "estás?", "noches", "tardes"],
-            ["Buenos", "días", "¿cómo", "estás?"], "cómo estás = how are you."),
-        _ex(l.id, 3, "fill_blank", "Buenas ___, me llamo Ana. (evening)", "Buenas noches, me llamo Ana.", "Zari",
-            ["noches", "días", "tardes", "horas"],
-            "noches", "Buenas noches = Good evening/night."),
-        _ex(l.id, 4, "match_pairs", "Match greetings.", None, "Vikram",
-            {"left": ["Buenos días", "Buenas tardes", "Buenas noches", "Hola"],
-             "right": ["Good evening", "Hello", "Good morning", "Good afternoon"]},
-            {"Buenos días": "Good morning", "Buenas tardes": "Good afternoon",
-             "Buenas noches": "Good evening", "Hola": "Hello"}, None),
-        _ex(l.id, 5, "type_answer", "Type in Spanish: 'Hello, my name is Duo.'", "Hola, me llamo Duo.", "Duo",
-            None, "Hola, me llamo Duo.", "me llamo = my name is."),
-    ])
-    # Lesson 2
-    l = lessons[1]
-    db.add_all([
-        _ex(l.id, 1, "multiple_choice", "What does '¿Cómo estás?' mean?", "¿Cómo estás?", "Duo",
-            ["What is your name?", "How are you?", "Where are you from?", "How old are you?"],
-            "How are you?", "¿Cómo estás? = How are you?"),
-        _ex(l.id, 2, "word_bank", "Translate: 'I am fine, thank you.'", "Estoy bien, gracias.", "Lily",
-            ["Estoy", "bien", "gracias", "mal", "así", "así"],
-            ["Estoy", "bien", "gracias"], "Estoy bien = I am fine."),
-        _ex(l.id, 3, "fill_blank", "Estoy ___, gracias. (fine)", "Estoy bien, gracias.", "Zari",
-            ["bien", "mal", "así", "regular"],
-            "bien", "bien = fine/well."),
-        _ex(l.id, 4, "type_answer", "Type: 'Nice to meet you.'", "Mucho gusto.", "Vikram",
-            None, "Mucho gusto.", "Mucho gusto = Nice to meet you."),
-        _ex(l.id, 5, "match_pairs", "Match responses.", None, "Duo",
-            {"left": ["¿Cómo estás?", "¿Cómo te llamas?", "Mucho gusto.", "Adiós"],
-             "right": ["Goodbye", "Nice to meet you.", "How are you?", "What is your name?"]},
-            {"¿Cómo estás?": "How are you?", "¿Cómo te llamas?": "What is your name?",
-             "Mucho gusto.": "Nice to meet you.", "Adiós": "Goodbye"}, None),
-    ])
-    # Lesson 3
-    l = lessons[2]
-    db.add_all([
-        _ex(l.id, 1, "multiple_choice", "How do you say 'Goodbye' in Spanish?", "Adiós", "Duo",
-            ["Hola", "Adiós", "Gracias", "Por favor"],
-            "Adiós", "Adiós = Goodbye."),
-        _ex(l.id, 2, "word_bank", "Translate: 'See you later!'", "¡Hasta luego!", "Lily",
-            ["¡Hasta", "luego!", "pronto!", "mañana!", "Adiós"],
-            ["¡Hasta", "luego!"], "Hasta luego = See you later."),
-        _ex(l.id, 3, "fill_blank", "¡Hasta ___! (tomorrow)", "¡Hasta mañana!", "Zari",
-            ["mañana", "luego", "pronto", "siempre"],
-            "mañana", "mañana = tomorrow."),
-        _ex(l.id, 4, "type_answer", "Type: 'Thank you very much.'", "Muchas gracias.", "Vikram",
-            None, "Muchas gracias.", "Muchas gracias = Thank you very much."),
-        _ex(l.id, 5, "match_pairs", "Match farewells.", None, "Duo",
-            {"left": ["Adiós", "Hasta luego", "Hasta mañana", "Hasta pronto"],
-             "right": ["See you soon", "Goodbye", "See you tomorrow", "See you later"]},
-            {"Adiós": "Goodbye", "Hasta luego": "See you later",
-             "Hasta mañana": "See you tomorrow", "Hasta pronto": "See you soon"}, None),
+        _ex(lesson_id, 1, "multiple_choice",
+            "What does 'je voudrais' mean?", "je voudrais", "Duo",
+            {"choices": ["I would like", "I have", "I eat", "I drink"]},
+            "I would like", "Je voudrais = I would like (polite)."),
+        _ex(lesson_id, 2, "word_bank",
+            "Tap what you hear", "je voudrais un thé", "Duo",
+            {"words": ["je", "voudrais", "un", "thé", "café", "croissant"],
+             "is_listening": True, "audio_text": "je voudrais un thé", "lang": "fr-FR"},
+            ["je", "voudrais", "un", "thé"], "Je voudrais un thé = I would like a tea."),
+        _ex(lesson_id, 3, "fill_blank",
+            "Je voudrais ___ café.", "un", "Lily",
+            {"choices": ["un", "une", "le", "la"],
+             "sentence": "Je voudrais ___ café."},
+            "un", "Un = a (masculine noun)."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Zari",
+            {"left": ["je voudrais", "s'il vous plaît", "merci", "bonjour"],
+             "right": ["hello", "thank you", "I would like", "please"]},
+            {"je voudrais": "I would like", "s'il vous plaît": "please",
+             "merci": "thank you", "bonjour": "hello"}, None),
+        _ex(lesson_id, 5, "complete_chat",
+            "Complete the chat", "Bonjour ! Vous désirez ?", "Vikram",
+            {"speaker1": "Waiter", "speaker1_text": "Bonjour ! Vous désirez ?",
+             "choices": ["Je voudrais un café, s'il vous plaît.", "Au revoir !"]},
+            "Je voudrais un café, s'il vous plaît.",
+            "Vous désirez = What would you like?"),
+        _ex(lesson_id, 6, "multiple_choice",
+            "How do you say 'thank you' in French?", "merci", "Duo",
+            {"choices": ["merci", "bonjour", "s'il vous plaît", "au revoir"]},
+            "merci", "Merci = thank you."),
+        _ex(lesson_id, 7, "word_bank",
+            "Write this in English: Merci beaucoup !",
+            "Thank you very much!", "Lily",
+            {"words": ["Thank", "you", "very", "much", "please", "hello"]},
+            ["Thank", "you", "very", "much"], "Merci beaucoup = Thank you very much."),
+        _ex(lesson_id, 8, "type_answer",
+            "Write in French: I would like a tea, please.",
+            "Je voudrais un thé, s'il vous plaît.", "Duo",
+            None, "Je voudrais un thé, s'il vous plaît.",
+            "Je voudrais = I would like."),
     ])
 
 
-def _seed_common_phrases_exercises(db: Session, lessons: list):
-    """Exercises for Common Phrases — first lesson only (skill locked)."""
-    l = lessons[0]
+def _seed_cafe_lesson3(db: Session, lesson_id: int):
     db.add_all([
-        _ex(l.id, 1, "multiple_choice", "How do you say 'please' in Spanish?", "por favor", "Duo",
-            ["gracias", "por favor", "de nada", "perdón"],
-            "por favor", "Por favor = please."),
-        _ex(l.id, 2, "word_bank", "Translate: 'Excuse me, where is the bathroom?'",
-            "Perdón, ¿dónde está el baño?", "Lily",
-            ["Perdón", "¿dónde", "está", "el", "baño?", "la", "calle"],
-            ["Perdón", "¿dónde", "está", "el", "baño?"], "dónde = where, baño = bathroom."),
-        _ex(l.id, 3, "fill_blank", "De ___. (You're welcome)", "De nada.", "Zari",
-            ["nada", "acuerdo", "verdad", "hecho"],
-            "nada", "De nada = You're welcome."),
-        _ex(l.id, 4, "match_pairs", "Match common phrases.", None, "Vikram",
-            {"left": ["Por favor", "Gracias", "De nada", "Perdón"],
-             "right": ["Excuse me", "You're welcome", "Please", "Thank you"]},
-            {"Por favor": "Please", "Gracias": "Thank you",
-             "De nada": "You're welcome", "Perdón": "Excuse me"}, None),
-        _ex(l.id, 5, "type_answer", "Type: 'I don't understand.'", "No entiendo.", "Duo",
-            None, "No entiendo.", "No entiendo = I don't understand."),
+        _ex(lesson_id, 1, "word_bank",
+            "Tap what you hear", "Bonjour Madame, je voudrais un thé.", "Duo",
+            {"words": ["Bonjour", "Madame", "je", "voudrais", "un", "thé", "café", "Monsieur"],
+             "is_listening": True,
+             "audio_text": "Bonjour Madame, je voudrais un thé.", "lang": "fr-FR"},
+            ["Bonjour", "Madame", "je", "voudrais", "un", "thé"],
+            "Full sentence listening practice."),
+        _ex(lesson_id, 2, "multiple_choice",
+            "What does 'eau' mean?", "eau", "Zari",
+            {"choices": ["water", "coffee", "tea", "bread"], "visual": True},
+            "water", "Eau = water."),
+        _ex(lesson_id, 3, "fill_blank",
+            "Un croissant ___ un éclair, s'il vous plaît.", "ou", "Lily",
+            {"choices": ["ou", "et"], "sentence": "Un croissant ___ un éclair, s'il vous plaît."},
+            "ou", "Ou = or."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Duo",
+            {"left": ["eau", "pain", "café", "thé", "croissant"],
+             "right": ["bread", "tea", "water", "croissant", "coffee"]},
+            {"eau": "water", "pain": "bread", "café": "coffee",
+             "thé": "tea", "croissant": "croissant"}, None),
+        _ex(lesson_id, 5, "complete_chat",
+            "Complete the chat", "Vous désirez autre chose ?", "Vikram",
+            {"speaker1": "Waiter", "speaker1_text": "Vous désirez autre chose ?",
+             "choices": ["Non merci, c'est tout.", "Je voudrais un café."]},
+            "Non merci, c'est tout.", "C'est tout = That's all."),
+        _ex(lesson_id, 6, "type_answer",
+            "Write in French: Hello Madam, I would like a tea.",
+            "Bonjour Madame, je voudrais un thé.", "Duo",
+            None, "Bonjour Madame, je voudrais un thé.",
+            "Madame = Madam, je voudrais = I would like."),
+        _ex(lesson_id, 7, "word_bank",
+            "Write this in English: Oui, je voudrais un café et un croissant.",
+            "Yes, I would like a coffee and a croissant.", "Lily",
+            {"words": ["Yes", "I", "would", "like", "a", "coffee", "and",
+                       "a", "croissant", "tea", "please"]},
+            ["Yes", "I", "would", "like", "a", "coffee", "and", "a", "croissant"],
+            "Et = and."),
+        _ex(lesson_id, 8, "type_answer",
+            "Write in French: A croissant, please.",
+            "Un croissant, s'il vous plaît.", "Duo",
+            None, "Un croissant, s'il vous plaît.",
+            "S'il vous plaît = please."),
     ])
 
 
-def _seed_cafe_food_exercises(db: Session, lessons: list):
-    l = lessons[0]
+def _seed_greetings_exercises(db: Session, lesson_id: int):
     db.add_all([
-        _ex(l.id, 1, "multiple_choice", "How do you order 'A coffee with milk, please'?",
-            "Un café con leche, por favor.", "Duo",
-            ["Un café con leche, por favor.", "Una leche con café, gracias.",
-             "El café con leche.", "Quiero leche."],
-            "Un café con leche, por favor.", "Un café con leche = a coffee with milk."),
-        _ex(l.id, 2, "word_bank", "Translate: 'I would like a table for two.'",
-            "Quisiera una mesa para dos.", "Lily",
-            ["Quisiera", "una", "mesa", "para", "dos", "tres", "el"],
-            ["Quisiera", "una", "mesa", "para", "dos"], "quisiera = I would like."),
-        _ex(l.id, 3, "fill_blank", "La ___ por favor. (the bill)", "La cuenta por favor.", "Zari",
-            ["cuenta", "mesa", "carta", "agua"],
-            "cuenta", "la cuenta = the bill."),
-        _ex(l.id, 4, "match_pairs", "Match food vocabulary.", None, "Vikram",
-            {"left": ["el café", "la leche", "el pan", "la cuenta"],
-             "right": ["the bill", "bread", "coffee", "milk"]},
-            {"el café": "coffee", "la leche": "milk", "el pan": "bread", "la cuenta": "the bill"}, None),
-        _ex(l.id, 5, "type_answer", "Type: 'The bread is delicious.'", "El pan está delicioso.", "Duo",
-            None, "El pan está delicioso.", "delicioso = delicious."),
+        _ex(lesson_id, 1, "multiple_choice",
+            "How do you say 'Good morning' in French?", "Bonjour", "Duo",
+            {"choices": ["Bonjour", "Bonsoir", "Bonne nuit", "Salut"]},
+            "Bonjour", "Bonjour = Good morning / Hello."),
+        _ex(lesson_id, 2, "word_bank",
+            "Write this in English: Bonjour, comment allez-vous ?",
+            "Hello, how are you?", "Lily",
+            {"words": ["Hello", "how", "are", "you", "goodbye", "please"]},
+            ["Hello", "how", "are", "you"], "Comment allez-vous = how are you."),
+        _ex(lesson_id, 3, "fill_blank",
+            "Bonne ___, madame. (evening)", "Bonne nuit", "Zari",
+            {"choices": ["nuit", "journée", "matin", "après-midi"]},
+            "nuit", "Bonne nuit = Good night."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Vikram",
+            {"left": ["Bonjour", "Bonsoir", "Bonne nuit", "Salut"],
+             "right": ["Hi (informal)", "Good evening", "Good morning", "Good night"]},
+            {"Bonjour": "Good morning", "Bonsoir": "Good evening",
+             "Bonne nuit": "Good night", "Salut": "Hi (informal)"}, None),
+        _ex(lesson_id, 5, "type_answer",
+            "Write in French: Hello, my name is Duo.",
+            "Bonjour, je m'appelle Duo.", "Duo",
+            None, "Bonjour, je m'appelle Duo.",
+            "Je m'appelle = my name is."),
     ])
 
 
-def _seed_directions_exercises(db: Session, lessons: list):
-    l = lessons[0]
+def _seed_introductions_exercises(db: Session, lesson_id: int):
     db.add_all([
-        _ex(l.id, 1, "multiple_choice", "How do you say 'Turn right'?", "Gira a la derecha.", "Duo",
-            ["Gira a la derecha.", "Gira a la izquierda.", "Sigue recto.", "Para aquí."],
-            "Gira a la derecha.", "derecha = right."),
-        _ex(l.id, 2, "word_bank", "Translate: 'Go straight and then turn left.'",
-            "Sigue recto y luego gira a la izquierda.", "Lily",
-            ["Sigue", "recto", "y", "luego", "gira", "a", "la", "izquierda.", "derecha."],
-            ["Sigue", "recto", "y", "luego", "gira", "a", "la", "izquierda."],
-            "sigue recto = go straight."),
-        _ex(l.id, 3, "fill_blank", "El hotel está a la ___. (left)", "El hotel está a la izquierda.", "Zari",
-            ["izquierda", "derecha", "recto", "arriba"],
-            "izquierda", "izquierda = left."),
-        _ex(l.id, 4, "match_pairs", "Match direction words.", None, "Vikram",
-            {"left": ["derecha", "izquierda", "recto", "cerca"],
-             "right": ["near", "straight", "left", "right"]},
-            {"derecha": "right", "izquierda": "left", "recto": "straight", "cerca": "near"}, None),
-        _ex(l.id, 5, "type_answer", "Type: 'Where is the train station?'",
-            "¿Dónde está la estación de tren?", "Duo",
-            None, "¿Dónde está la estación de tren?", "estación de tren = train station."),
+        _ex(lesson_id, 1, "multiple_choice",
+            "What does 'enchanté' mean?", "enchanté", "Duo",
+            {"choices": ["Nice to meet you", "Goodbye", "Thank you", "Please"]},
+            "Nice to meet you", "Enchanté = Nice to meet you."),
+        _ex(lesson_id, 2, "word_bank",
+            "Write this in English: Je m'appelle Marie.",
+            "My name is Marie.", "Lily",
+            {"words": ["My", "name", "is", "Marie", "I", "am", "called"]},
+            ["My", "name", "is", "Marie"], "Je m'appelle = My name is."),
+        _ex(lesson_id, 3, "type_answer",
+            "Write in French: Nice to meet you.",
+            "Enchanté.", "Duo",
+            None, "Enchanté.", "Enchanté = Nice to meet you."),
     ])
 
 
-def _seed_family_exercises(db: Session, lessons: list):
-    l = lessons[0]
+def _seed_station_exercises(db: Session, lesson_id: int):
     db.add_all([
-        _ex(l.id, 1, "multiple_choice", "What does 'mi madre' mean?", "mi madre", "Duo",
-            ["my father", "my mother", "my brother", "my sister"],
-            "my mother", "madre = mother."),
-        _ex(l.id, 2, "word_bank", "Translate: 'My family is very big.'", "Mi familia es muy grande.", "Lily",
-            ["Mi", "familia", "es", "muy", "grande", "pequeña", "tu"],
-            ["Mi", "familia", "es", "muy", "grande"], "grande = big."),
-        _ex(l.id, 3, "fill_blank", "Mi ___ se llama Carlos. (brother)", "Mi hermano se llama Carlos.", "Zari",
-            ["hermano", "padre", "madre", "hijo"],
-            "hermano", "hermano = brother."),
-        _ex(l.id, 4, "match_pairs", "Match family members.", None, "Vikram",
-            {"left": ["padre", "madre", "hermano", "hermana"],
-             "right": ["sister", "father", "mother", "brother"]},
-            {"padre": "father", "madre": "mother", "hermano": "brother", "hermana": "sister"}, None),
-        _ex(l.id, 5, "type_answer", "Type: 'I have two brothers.'", "Tengo dos hermanos.", "Duo",
-            None, "Tengo dos hermanos.", "tengo = I have."),
+        _ex(lesson_id, 1, "multiple_choice",
+            "How do you say 'a ticket' in French?", "un billet", "Duo",
+            {"choices": ["un billet", "un train", "une gare", "un quai"]},
+            "un billet", "Un billet = a ticket."),
+        _ex(lesson_id, 2, "word_bank",
+            "Write this in English: Un billet pour Paris, s'il vous plaît.",
+            "A ticket to Paris, please.", "Lily",
+            {"words": ["A", "ticket", "to", "Paris", "please", "train", "for"]},
+            ["A", "ticket", "to", "Paris", "please"],
+            "Un billet pour = a ticket to."),
+        _ex(lesson_id, 3, "type_answer",
+            "Write in French: The train leaves at eight.",
+            "Le train part à huit heures.", "Duo",
+            None, "Le train part à huit heures.",
+            "Part = leaves, heures = o'clock."),
     ])
 
 
-def _seed_routines_exercises(db: Session, lessons: list):
-    l = lessons[0]
+def _seed_routines_exercises(db: Session, lesson_id: int):
     db.add_all([
-        _ex(l.id, 1, "multiple_choice", "What does 'me despierto' mean?", "me despierto", "Duo",
-            ["I go to sleep", "I wake up", "I get dressed", "I eat breakfast"],
-            "I wake up", "despertarse = to wake up."),
-        _ex(l.id, 2, "word_bank", "Translate: 'I wake up at seven in the morning.'",
-            "Me despierto a las siete de la mañana.", "Lily",
-            ["Me", "despierto", "a", "las", "siete", "de", "la", "mañana.", "noche."],
-            ["Me", "despierto", "a", "las", "siete", "de", "la", "mañana."],
-            "a las siete = at seven."),
-        _ex(l.id, 3, "fill_blank", "Me ___ a las ocho. (I shower)", "Me ducho a las ocho.", "Zari",
-            ["ducho", "despierto", "acuesto", "visto"],
-            "ducho", "ducharse = to shower."),
-        _ex(l.id, 4, "match_pairs", "Match daily routine verbs.", None, "Vikram",
-            {"left": ["despertarse", "ducharse", "desayunar", "acostarse"],
-             "right": ["to go to bed", "to wake up", "to have breakfast", "to shower"]},
-            {"despertarse": "to wake up", "ducharse": "to shower",
-             "desayunar": "to have breakfast", "acostarse": "to go to bed"}, None),
-        _ex(l.id, 5, "type_answer", "Type: 'I go to bed at eleven.'", "Me acuesto a las once.", "Duo",
-            None, "Me acuesto a las once.", "acostarse = to go to bed."),
+        _ex(lesson_id, 1, "multiple_choice",
+            "What does 'je me lève' mean?", "je me lève", "Duo",
+            {"choices": ["I get up", "I go to bed", "I eat", "I sleep"]},
+            "I get up", "Se lever = to get up."),
+        _ex(lesson_id, 2, "word_bank",
+            "Write this in English: Je me lève à sept heures.",
+            "I get up at seven o'clock.", "Lily",
+            {"words": ["I", "get", "up", "at", "seven", "o'clock", "go", "to", "bed"]},
+            ["I", "get", "up", "at", "seven", "o'clock"],
+            "Je me lève = I get up."),
+        _ex(lesson_id, 3, "type_answer",
+            "Write in French: I go to bed at eleven.",
+            "Je me couche à onze heures.", "Duo",
+            None, "Je me couche à onze heures.",
+            "Se coucher = to go to bed."),
     ])
 
 
@@ -321,82 +338,93 @@ def seed_database(db: Session) -> None:
     db.flush()
 
     # ── Course ────────────────────────────────────────────────────────────────
-    course = Course(title="Spanish", flag_code="es",
-                    description="Spanish for English Speakers")
+    course = Course(title="French", flag_code="fr",
+                    description="French for English Speakers")
     db.add(course)
     db.flush()
 
     # ── Units ─────────────────────────────────────────────────────────────────
     unit1 = Unit(course_id=course.id, order_index=1,
-                 title="Unit 1: Use basic phrases & greet people",
-                 description="Learn essential vocabulary and greetings.",
+                 title="Unit 1: Order at a café",
+                 description="Order at a café",
                  color_hex="#58CC02", guidebook_notes=GUIDEBOOK_UNIT1)
     unit2 = Unit(course_id=course.id, order_index=2,
-                 title="Unit 2: Order food & navigate a city",
-                 description="Survive at a café and find your way around.",
+                 title="Unit 2: Greet new people",
+                 description="Greet new people",
                  color_hex="#CE82FF", guidebook_notes=GUIDEBOOK_UNIT2)
     unit3 = Unit(course_id=course.id, order_index=3,
-                 title="Unit 3: Talk about family & daily life",
-                 description="Describe your family and daily routines.",
+                 title="Unit 3: Talk about travel & daily life",
+                 description="Talk about travel & daily life",
                  color_hex="#00CD9C", guidebook_notes=GUIDEBOOK_UNIT3)
     db.add_all([unit1, unit2, unit3])
     db.flush()
 
     # ── Skills ────────────────────────────────────────────────────────────────
-    basics1   = Skill(unit_id=unit1.id, order_index=1, title="Basics 1",
-                      icon_name="book", total_lessons=3, xp_reward=15)
-    greetings = Skill(unit_id=unit1.id, order_index=2, title="Greetings",
-                      icon_name="wave", total_lessons=3, xp_reward=15)
-    phrases   = Skill(unit_id=unit1.id, order_index=3, title="Common Phrases",
-                      icon_name="chat", total_lessons=3, xp_reward=15)
-    cafe      = Skill(unit_id=unit2.id, order_index=1, title="Cafe & Food",
-                      icon_name="coffee", total_lessons=3, xp_reward=20)
-    directions= Skill(unit_id=unit2.id, order_index=2, title="Directions",
-                      icon_name="map", total_lessons=3, xp_reward=20)
-    family    = Skill(unit_id=unit3.id, order_index=1, title="Family",
-                      icon_name="heart", total_lessons=3, xp_reward=20)
-    routines  = Skill(unit_id=unit3.id, order_index=2, title="Routines",
-                      icon_name="clock", total_lessons=3, xp_reward=20)
-    db.add_all([basics1, greetings, phrases, cafe, directions, family, routines])
+    cafe_skill    = Skill(unit_id=unit1.id, order_index=1,
+                          title="Order at a café",
+                          icon_name="star", total_lessons=3, xp_reward=15)
+    please_skill  = Skill(unit_id=unit1.id, order_index=2,
+                          title="Say please & thank you",
+                          icon_name="wave", total_lessons=2, xp_reward=15)
+    review1_skill = Skill(unit_id=unit1.id, order_index=3,
+                          title="Unit 1 Review",
+                          icon_name="trophy", total_lessons=1, xp_reward=20)
+    greet_skill   = Skill(unit_id=unit2.id, order_index=1,
+                          title="Greetings",
+                          icon_name="book", total_lessons=2, xp_reward=15)
+    intro_skill   = Skill(unit_id=unit2.id, order_index=2,
+                          title="Introductions",
+                          icon_name="chat", total_lessons=2, xp_reward=15)
+    station_skill = Skill(unit_id=unit3.id, order_index=1,
+                          title="At the station",
+                          icon_name="map", total_lessons=2, xp_reward=20)
+    routine_skill = Skill(unit_id=unit3.id, order_index=2,
+                          title="Daily routines",
+                          icon_name="clock", total_lessons=2, xp_reward=20)
+    db.add_all([cafe_skill, please_skill, review1_skill,
+                greet_skill, intro_skill, station_skill, routine_skill])
     db.flush()
 
     # ── Lessons ───────────────────────────────────────────────────────────────
-    def make_lessons(skill, titles):
-        return [Lesson(skill_id=skill.id, order_index=i+1, title=t)
-                for i, t in enumerate(titles)]
+    cafe_l1 = Lesson(skill_id=cafe_skill.id, order_index=1, title="At the café")
+    cafe_l2 = Lesson(skill_id=cafe_skill.id, order_index=2, title="Ordering drinks")
+    cafe_l3 = Lesson(skill_id=cafe_skill.id, order_index=3, title="Café conversation")
+    please_l1 = Lesson(skill_id=please_skill.id, order_index=1, title="Polite phrases")
+    please_l2 = Lesson(skill_id=please_skill.id, order_index=2, title="Thank you")
+    review_l1 = Lesson(skill_id=review1_skill.id, order_index=1, title="Unit 1 Review")
+    greet_l1  = Lesson(skill_id=greet_skill.id, order_index=1, title="Greetings")
+    greet_l2  = Lesson(skill_id=greet_skill.id, order_index=2, title="Time of day")
+    intro_l1  = Lesson(skill_id=intro_skill.id, order_index=1, title="Introductions")
+    intro_l2  = Lesson(skill_id=intro_skill.id, order_index=2, title="Nice to meet you")
+    station_l1 = Lesson(skill_id=station_skill.id, order_index=1, title="At the station")
+    station_l2 = Lesson(skill_id=station_skill.id, order_index=2, title="Buying tickets")
+    routine_l1 = Lesson(skill_id=routine_skill.id, order_index=1, title="Morning routine")
+    routine_l2 = Lesson(skill_id=routine_skill.id, order_index=2, title="Evening routine")
 
-    b1_lessons = make_lessons(basics1,   ["Nouns & Articles", "Verbs: eat & drink", "Sentences"])
-    gr_lessons = make_lessons(greetings, ["Time of Day Greetings", "How Are You?", "Farewells"])
-    ph_lessons = make_lessons(phrases,   ["Polite Phrases", "Asking for Help", "Responses"])
-    ca_lessons = make_lessons(cafe,      ["Ordering Drinks", "At the Restaurant", "Paying"])
-    di_lessons = make_lessons(directions,["Left & Right", "Giving Directions", "Landmarks"])
-    fa_lessons = make_lessons(family,    ["Immediate Family", "Extended Family", "Describing Family"])
-    ro_lessons = make_lessons(routines,  ["Morning Routine", "Work & School", "Evening Routine"])
-
-    for group in [b1_lessons, gr_lessons, ph_lessons, ca_lessons,
-                  di_lessons, fa_lessons, ro_lessons]:
-        db.add_all(group)
+    db.add_all([cafe_l1, cafe_l2, cafe_l3, please_l1, please_l2, review_l1,
+                greet_l1, greet_l2, intro_l1, intro_l2,
+                station_l1, station_l2, routine_l1, routine_l2])
     db.flush()
 
     # ── Exercises ─────────────────────────────────────────────────────────────
-    _seed_basics1_exercises(db, b1_lessons)
-    _seed_greetings_exercises(db, gr_lessons)
-    _seed_common_phrases_exercises(db, ph_lessons)
-    _seed_cafe_food_exercises(db, ca_lessons)
-    _seed_directions_exercises(db, di_lessons)
-    _seed_family_exercises(db, fa_lessons)
-    _seed_routines_exercises(db, ro_lessons)
+    _seed_cafe_lesson1(db, cafe_l1.id)
+    _seed_cafe_lesson2(db, cafe_l2.id)
+    _seed_cafe_lesson3(db, cafe_l3.id)
+    _seed_greetings_exercises(db, please_l1.id)
+    _seed_introductions_exercises(db, intro_l1.id)
+    _seed_station_exercises(db, station_l1.id)
+    _seed_routines_exercises(db, routine_l1.id)
 
     # ── User Skill Progress ───────────────────────────────────────────────────
+    # cafe_skill: 0 lessons done → active (first node, no pre-completed)
     progress_data = [
-        # (skill, completed_lessons, crowns, is_unlocked, is_completed)
-        (basics1,    3, 1, True,  True),
-        (greetings,  1, 0, True,  False),
-        (phrases,    0, 0, False, False),
-        (cafe,       0, 0, False, False),
-        (directions, 0, 0, False, False),
-        (family,     0, 0, False, False),
-        (routines,   0, 0, False, False),
+        (cafe_skill,    0, 0, True,  False),
+        (please_skill,  0, 0, False, False),
+        (review1_skill, 0, 0, False, False),
+        (greet_skill,   0, 0, False, False),
+        (intro_skill,   0, 0, False, False),
+        (station_skill, 0, 0, False, False),
+        (routine_skill, 0, 0, False, False),
     ]
     for skill, comp, crowns, unlocked, completed in progress_data:
         db.add(UserSkillProgress(
@@ -407,41 +435,39 @@ def seed_database(db: Session) -> None:
 
     # ── Achievements ──────────────────────────────────────────────────────────
     achievements = [
-        Achievement(code="wildfire",    title="Wildfire",     category="streak",
-                    description="Reach a 7-day streak.",      icon_name="fire",    target_value=7),
-        Achievement(code="sage",        title="Sage",         category="xp",
-                    description="Earn 500 total XP.",         icon_name="star",    target_value=500),
-        Achievement(code="scholar",     title="Scholar",      category="skills",
-                    description="Complete 5 skills.",         icon_name="book",    target_value=5),
-        Achievement(code="sharpshooter",title="Sharpshooter", category="xp",
-                    description="Earn 100 XP in one day.",    icon_name="target",  target_value=100),
-        Achievement(code="champion",    title="Champion",     category="streak",
-                    description="Reach a 30-day streak.",     icon_name="trophy",  target_value=30),
-        Achievement(code="early_bird",  title="Early Bird",   category="skills",
-                    description="Complete your first skill.", icon_name="sunrise", target_value=1),
+        Achievement(code="wildfire",     title="Wildfire",     category="streak",
+                    description="Reach a 7-day streak.",       icon_name="fire",    target_value=7),
+        Achievement(code="sage",         title="Sage",         category="xp",
+                    description="Earn 500 total XP.",          icon_name="star",    target_value=500),
+        Achievement(code="scholar",      title="Scholar",      category="skills",
+                    description="Complete 5 skills.",          icon_name="book",    target_value=5),
+        Achievement(code="sharpshooter", title="Sharpshooter", category="xp",
+                    description="Earn 100 XP in one day.",     icon_name="target",  target_value=100),
+        Achievement(code="champion",     title="Champion",     category="streak",
+                    description="Reach a 30-day streak.",      icon_name="trophy",  target_value=30),
+        Achievement(code="early_bird",   title="Early Bird",   category="skills",
+                    description="Complete your first skill.",  icon_name="sunrise", target_value=1),
     ]
     db.add_all(achievements)
     db.flush()
 
-    # Unlock "early_bird" and "wildfire" (longest_streak=7 qualifies)
-    from datetime import datetime
     db.add(UserAchievement(user_id=user.id, achievement_id=achievements[0].id,
-                           unlocked_at=datetime.utcnow()))  # wildfire
+                           unlocked_at=datetime.utcnow()))
     db.add(UserAchievement(user_id=user.id, achievement_id=achievements[5].id,
-                           unlocked_at=datetime.utcnow()))  # early_bird
+                           unlocked_at=datetime.utcnow()))
 
     # ── Leaderboard ───────────────────────────────────────────────────────────
     competitors = [
-        ("sofia_m",   "Sofia M.",   "#FF4B4B", 420),
-        ("carlos_r",  "Carlos R.",  "#1CB0F6", 390),
-        ("nayamat",   "Nayamat",    "#CE82FF", 340),
-        ("priya_k",   "Priya K.",   "#FF9600", 310),
-        ("lena_w",    "Lena W.",    "#58CC02", 290),
-        ("marco_t",   "Marco T.",   "#00CD9C", 265),
-        ("aisha_b",   "Aisha B.",   "#FF4B4B", 240),
-        ("james_o",   "James O.",   "#1CB0F6", 215),
-        ("yuki_s",    "Yuki S.",    "#CE82FF", 190),
-        ("felix_n",   "Felix N.",   "#FF9600", 160),
+        ("sofia_m",  "Sofia M.",  "#FF4B4B", 420),
+        ("carlos_r", "Carlos R.", "#1CB0F6", 390),
+        ("nayamat",  "Nayamat",   "#CE82FF", 340),
+        ("priya_k",  "Priya K.",  "#FF9600", 310),
+        ("lena_w",   "Lena W.",   "#58CC02", 290),
+        ("marco_t",  "Marco T.",  "#00CD9C", 265),
+        ("aisha_b",  "Aisha B.",  "#FF4B4B", 240),
+        ("james_o",  "James O.",  "#1CB0F6", 215),
+        ("yuki_s",   "Yuki S.",   "#CE82FF", 190),
+        ("felix_n",  "Felix N.",  "#FF9600", 160),
     ]
     for uname, dname, color, xp in competitors:
         db.add(LeaderboardEntry(
