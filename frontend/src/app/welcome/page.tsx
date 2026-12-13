@@ -26,23 +26,194 @@ const SITE_LANGS = [
 ];
 
 /* ── Course carousel data ────────────────────────────────────────────── */
-const COURSES = [
-  { flag: "🇬🇧", label: "ENGLISH" },
-  { flag: "♟️",  label: "CHESS" },
-  { flag: "🔢",  label: "MATH" },
-  { flag: "🇪🇸", label: "SPANISH" },
-  { flag: "🇫🇷", label: "FRENCH" },
-  { flag: "🇩🇪", label: "GERMAN" },
-  { flag: "🇮🇹", label: "ITALIAN" },
-  { flag: "🇧🇷", label: "PORTUGUESE" },
-  { flag: "🇰🇷", label: "KOREAN" },
-  { flag: "🏛️",  label: "LATIN" },
-  { flag: "🇳🇴", label: "NORWEGIAN (BOKMÅL)" },
-  { flag: "🪶",  label: "NAVAJO" },
-  { flag: "🇵🇱", label: "POLISH" },
-  { flag: "🇷🇴", label: "ROMANIAN" },
-  { flag: "🇷🇺", label: "RUSSIAN" },
+type CourseCode =
+  | "en"
+  | "chess"
+  | "math"
+  | "es"
+  | "fr"
+  | "de"
+  | "it"
+  | "pt"
+  | "ko"
+  | "la"
+  | "nb"
+  | "nv"
+  | "pl"
+  | "ro"
+  | "ru";
+
+const COURSES: { code: CourseCode; label: string }[] = [
+  { code: "en", label: "ENGLISH" },
+  { code: "chess", label: "CHESS" },
+  { code: "math", label: "MATH" },
+  { code: "es", label: "SPANISH" },
+  { code: "fr", label: "FRENCH" },
+  { code: "de", label: "GERMAN" },
+  { code: "it", label: "ITALIAN" },
+  { code: "pt", label: "PORTUGUESE" },
+  { code: "ko", label: "KOREAN" },
+  { code: "la", label: "LATIN" },
+  { code: "nb", label: "NORWEGIAN (BOKMÅL)" },
+  { code: "nv", label: "NAVAJO" },
+  { code: "pl", label: "POLISH" },
+  { code: "ro", label: "ROMANIAN" },
+  { code: "ru", label: "RUSSIAN" },
 ];
+
+function LanguageFlagBadge({ code }: { code: CourseCode }) {
+  const renderArt = () => {
+    switch (code) {
+      case "en":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="24" fill="#012169" />
+            <path d="M0 0 L36 24 M36 0 L0 24" stroke="#FFFFFF" strokeWidth="4.5" />
+            <path d="M0 0 L36 24 M36 0 L0 24" stroke="#C8102E" strokeWidth="2.2" />
+            <path d="M18 0 V24 M0 12 H36" stroke="#FFFFFF" strokeWidth="6.5" />
+            <path d="M18 0 V24 M0 12 H36" stroke="#C8102E" strokeWidth="3.8" />
+          </svg>
+        );
+      case "chess":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="24" fill="#202F36" />
+            <rect x="0" y="0" width="9" height="8" fill="#37464F" />
+            <rect x="18" y="0" width="9" height="8" fill="#37464F" />
+            <rect x="9" y="8" width="9" height="8" fill="#37464F" />
+            <rect x="27" y="8" width="9" height="8" fill="#37464F" />
+            <rect x="0" y="16" width="9" height="8" fill="#37464F" />
+            <rect x="18" y="16" width="9" height="8" fill="#37464F" />
+            <circle cx="18" cy="7.5" r="3" fill="#FFC800" />
+            <path d="M14 19 L16 11 H20 L22 19 Z" fill="#FFC800" />
+            <rect x="12.5" y="19" width="11" height="2.5" rx="1" fill="#E5A500" />
+          </svg>
+        );
+      case "math":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="24" fill="#1CB0F6" />
+            <rect x="3" y="3" width="13" height="8" rx="1.5" fill="#FFFFFF" fillOpacity="0.25" />
+            <rect x="20" y="3" width="13" height="8" rx="1.5" fill="#FFFFFF" fillOpacity="0.25" />
+            <path d="M9.5 4.8 V9.2 M7.3 7 H11.7" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M24 7 H29" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M7.5 15 L11.5 19 M11.5 15 L7.5 19" stroke="#FFC800" strokeWidth="1.9" strokeLinecap="round" />
+            <path d="M23.5 15.5 H29.5 M23.5 18.5 H29.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        );
+      case "es":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="24" fill="#AA151B" />
+            <rect y="6" width="36" height="12" fill="#F1BF00" />
+            <rect x="8" y="8.5" width="4" height="7" rx="1.5" fill="#AA151B" />
+            <circle cx="10" cy="11.5" r="1.2" fill="#F1BF00" />
+          </svg>
+        );
+      case "fr":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="12" height="24" x="0" fill="#002395" />
+            <rect width="12" height="24" x="12" fill="#FFFFFF" />
+            <rect width="12" height="24" x="24" fill="#ED2939" />
+          </svg>
+        );
+      case "de":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="8" y="0" fill="#1A1A1A" />
+            <rect width="36" height="8" y="8" fill="#DD0000" />
+            <rect width="36" height="8" y="16" fill="#FFCE00" />
+          </svg>
+        );
+      case "it":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="12" height="24" x="0" fill="#009246" />
+            <rect width="12" height="24" x="12" fill="#FFFFFF" />
+            <rect width="12" height="24" x="24" fill="#CE2B37" />
+          </svg>
+        );
+      case "pt":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="24" fill="#009B3A" />
+            <polygon points="18,3 32,12 18,21 4,12" fill="#FEDF00" />
+            <circle cx="18" cy="12" r="4.8" fill="#002776" />
+            <path d="M13.8 11.2 Q18 13.5 22.2 11.6" stroke="#FFFFFF" strokeWidth="1.1" fill="none" />
+          </svg>
+        );
+      case "ko":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="24" fill="#FFFFFF" />
+            <circle cx="18" cy="12" r="5" fill="#CD2E3A" />
+            <path d="M13 12 A5 5 0 0 0 23 12 A2.5 2.5 0 0 1 18 12 A2.5 2.5 0 0 0 13 12 Z" fill="#0047A0" />
+            <path d="M6 5 L9 8 M7 4 L10 7 M27 8 L30 5 M26 7 L29 4 M6 19 L9 16 M7 20 L10 17 M27 16 L30 19 M26 17 L29 20" stroke="#1A1A1A" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+        );
+      case "la":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="24" fill="#7A1FA2" />
+            <rect y="2" width="36" height="2.5" fill="#FFC800" />
+            <rect y="19.5" width="36" height="2.5" fill="#FFC800" />
+            <path d="M12 17 C10 13 11 8 15 6.5 M24 17 C26 13 25 8 21 6.5" stroke="#FFC800" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+            <rect x="16" y="8" width="4" height="9" rx="1" fill="#FFFFFF" />
+          </svg>
+        );
+      case "nb":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="24" fill="#BA0C2F" />
+            <rect x="9" y="0" width="6" height="24" fill="#FFFFFF" />
+            <rect x="0" y="9" width="36" height="6" fill="#FFFFFF" />
+            <rect x="10.5" y="0" width="3" height="24" fill="#00205B" />
+            <rect x="0" y="10.5" width="36" height="3" fill="#00205B" />
+          </svg>
+        );
+      case "nv":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="24" fill="#E8C58E" />
+            <rect y="15" width="36" height="9" fill="#C86432" />
+            <polygon points="8,15 14,7 22,7 28,15" fill="#8D4925" />
+            <circle cx="18" cy="12" r="4.5" fill="#49C0F8" stroke="#FFFFFF" strokeWidth="1.2" />
+            <polygon points="18,8.5 19.5,12 18,15.5 16.5,12" fill="#FFC800" />
+          </svg>
+        );
+      case "pl":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="12" y="0" fill="#FFFFFF" />
+            <rect width="36" height="12" y="12" fill="#DC143C" />
+          </svg>
+        );
+      case "ro":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="12" height="24" x="0" fill="#002B7F" />
+            <rect width="12" height="24" x="12" fill="#FCD116" />
+            <rect width="12" height="24" x="24" fill="#CE1126" />
+          </svg>
+        );
+      case "ru":
+        return (
+          <svg viewBox="0 0 36 24" className="w-full h-full">
+            <rect width="36" height="8" y="0" fill="#FFFFFF" />
+            <rect width="36" height="8" y="8" fill="#0039A6" />
+            <rect width="36" height="8" y="16" fill="#D52B1E" />
+          </svg>
+        );
+    }
+  };
+
+  return (
+    <span className="w-9 h-6 rounded-md shadow-sm border border-[#E5E5E5] overflow-hidden inline-flex shrink-0">
+      {renderArt()}
+    </span>
+  );
+}
 
 /* ── Duo Owl SVG (inline, no import needed) ──────────────────────────── */
 function HeroDuo({ size = 140 }: { size?: number }) {
@@ -380,10 +551,10 @@ export default function WelcomePage() {
                 <button
                   key={course.label}
                   onClick={() => setModal("signup")}
-                  className="shrink-0 flex items-center gap-2 border-2 border-[#E5E5E5] rounded-xl px-4 py-2.5 text-xs font-black text-[#4B4B4B] hover:border-[#58CC02] hover:text-[#58CC02] transition-colors whitespace-nowrap"
+                  className="shrink-0 flex items-center gap-2.5 border-2 border-[#E5E5E5] rounded-xl px-4 py-2.5 text-xs font-black uppercase text-[#4B4B4B] hover:border-[#58CC02] hover:text-[#58CC02] transition-colors whitespace-nowrap"
                 >
-                  <span className="text-base">{course.flag}</span>
-                  {course.label}
+                  <LanguageFlagBadge code={course.code} />
+                  <span>{course.label}</span>
                 </button>
               ))}
             </div>

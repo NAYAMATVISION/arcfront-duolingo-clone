@@ -129,6 +129,14 @@ class RefillHeartsRequest(BaseModel):
     method: str  # "gems" | "practice"
 
 
+# ── Auth ──────────────────────────────────────────────────────────────────────
+
+class LoginOrRegisterRequest(BaseModel):
+    username: str
+    display_name: Optional[str] = None
+    is_signup: bool = True
+
+
 # ── Achievement ───────────────────────────────────────────────────────────────
 
 class AchievementOut(BaseModel):

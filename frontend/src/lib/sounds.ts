@@ -28,13 +28,14 @@ function scheduleTone(
   type: OscillatorType,
   gain: number,
   delay = 0,
-  endFreq?: number
+  endFreq?: number,
+  destination?: AudioNode
 ) {
   const startAt = c.currentTime + delay;
   const osc = c.createOscillator();
   const g = c.createGain();
   osc.connect(g);
-  g.connect(c.destination);
+  g.connect(destination ?? c.destination);
   osc.type = type;
   osc.frequency.setValueAtTime(freq, startAt);
   if (endFreq !== undefined) {
@@ -63,10 +64,8 @@ export async function playCorrectSound() {
   try {
     const c = await ensureCtx();
     if (!c) return;
-    // Note 1: B4 (493.88 Hz)
     scheduleTone(c, 493.88, 0.14, "sine", 0.2, 0);
     scheduleTone(c, 493.88 * 2, 0.12, "triangle", 0.07, 0);
-    // Note 2: E5 (659.25 Hz)
     scheduleTone(c, 659.25, 0.28, "sine", 0.24, 0.09);
     scheduleTone(c, 659.25 * 2, 0.22, "triangle", 0.08, 0.09);
   } catch {
@@ -74,17 +73,53 @@ export async function playCorrectSound() {
   }
 }
 
-/** Gentle low two-tone buzz (E3 -> C3 sawtooth/triangle blend) */
+/** Unmistakable descending two-tone bonk/buzz (E3 164.81Hz -> Bb2 116.54Hz with low-pass filter, ~280ms) */
 export async function playWrongSound() {
   try {
     const c = await ensureCtx();
     if (!c) return;
-    // E3 (164.81 Hz)
-    scheduleTone(c, 164.81, 0.16, "triangle", 0.2, 0);
-    scheduleTone(c, 164.81, 0.16, "sawtooth", 0.07, 0);
-    // C3 (130.81 Hz)
-    scheduleTone(c, 130.81, 0.26, "triangle", 0.22, 0.12);
-    scheduleTone(c, 130.81, 0.26, "sawtooth", 0.08, 0.12);
+    const filter = c.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(520, c.currentTime);
+    filter.Q.setValueAtTime(1.2, c.currentTime);
+    filter.connect(c.destination);
+
+    // Tone 1: E3 (164.81 Hz)
+    scheduleTone(c, 164.81, 0.13, "sawtooth", 0.14, 0, 152, filter);
+    scheduleTone(c, 164.81, 0.13, "triangle", 0.2, 0, 152, filter);
+    // Tone 2: Bb2 (116.54 Hz)
+    scheduleTone(c, 116.54, 0.17, "sawtooth", 0.16, 0.11, 108, filter);
+    scheduleTone(c, 116.54, 0.17, "triangle", 0.22, 0.11, 108, filter);
+  } catch {
+    // Ignore autoplay / audio hardware restrictions
+  }
+}
+
+/** Cheerful, bouncy owl chirp/pop (G5 -> C6 -> E6 rapid bubbly sweep, ~180ms) */
+export async function playBirdPopSound() {
+  try {
+    const c = await ensureCtx();
+    if (!c) return;
+    scheduleTone(c, 783.99, 0.065, "sine", 0.15, 0, 1046.5);     // G5 -> C6
+    scheduleTone(c, 1046.5, 0.065, "sine", 0.17, 0.055, 1318.51); // C6 -> E6
+    scheduleTone(c, 1318.51, 0.08, "triangle", 0.12, 0.11, 1480); // E6 bubbly tail
+  } catch {
+    // Ignore autoplay / audio hardware restrictions
+  }
+}
+
+/** Warm, upbeat Duolingo startup marimba/bell melody (C5 -> E5 -> G5 -> B5 -> C6) */
+export async function playLoadingJingle() {
+  try {
+    const c = await ensureCtx();
+    if (!c) return;
+    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+    notes.forEach((freq, idx) => {
+      const delay = idx * 0.085;
+      const isLast = idx === notes.length - 1;
+      scheduleTone(c, freq, isLast ? 0.34 : 0.13, "sine", isLast ? 0.2 : 0.15, delay);
+      scheduleTone(c, freq * 2, isLast ? 0.24 : 0.09, "triangle", 0.05, delay);
+    });
   } catch {
     // Ignore autoplay / audio hardware restrictions
   }
@@ -108,10 +143,10 @@ export async function playLessonCompleteSound() {
   try {
     const c = await ensureCtx();
     if (!c) return;
-    scheduleTone(c, 523.25, 0.14, "sine", 0.18, 0);     // C5
-    scheduleTone(c, 659.25, 0.14, "sine", 0.18, 0.11);  // E5
-    scheduleTone(c, 783.99, 0.14, "sine", 0.18, 0.22);  // G5
-    scheduleTone(c, 1046.5, 0.45, "sine", 0.22, 0.34);  // C6
+    scheduleTone(c, 523.25, 0.14, "sine", 0.18, 0);
+    scheduleTone(c, 659.25, 0.14, "sine", 0.18, 0.11);
+    scheduleTone(c, 783.99, 0.14, "sine", 0.18, 0.22);
+    scheduleTone(c, 1046.5, 0.45, "sine", 0.22, 0.34);
     scheduleTone(c, 1046.5, 0.4, "triangle", 0.08, 0.34);
   } catch {
     // Ignore autoplay / audio hardware restrictions

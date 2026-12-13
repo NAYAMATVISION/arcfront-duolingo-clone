@@ -234,6 +234,75 @@ def _seed_cafe_lesson3(db: Session, lesson_id: int):
     ])
 
 
+def _seed_please_lesson2(db: Session, lesson_id: int):
+    db.add_all([
+        _ex(lesson_id, 1, "multiple_choice",
+            "How do you say 'You're welcome' in French?", "De rien", "Duo",
+            {"choices": ["De rien", "Merci beaucoup", "Pardon", "À bientôt"]},
+            "De rien", "De rien = You're welcome."),
+        _ex(lesson_id, 2, "word_bank",
+            "Write this in English: Merci beaucoup, madame.",
+            "Thank you very much, madam.", "Lily",
+            {"words": ["Thank", "you", "very", "much", "madam", "please", "sir"]},
+            ["Thank", "you", "very", "much", "madam"],
+            "Merci beaucoup = Thank you very much."),
+        _ex(lesson_id, 3, "fill_blank",
+            "Excusez-moi, ___ !", "pardon", "Vikram",
+            {"choices": ["pardon", "merci", "bonjour", "salut"],
+             "sentence": "Excusez-moi, ___ !"},
+            "pardon", "Pardon = excuse me / sorry."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Zari",
+            {"left": ["merci", "de rien", "pardon", "au revoir"],
+             "right": ["goodbye", "sorry", "thank you", "you're welcome"]},
+            {"merci": "thank you", "de rien": "you're welcome",
+             "pardon": "sorry", "au revoir": "goodbye"}, None),
+        _ex(lesson_id, 5, "type_answer",
+            "Write in French: Thank you very much.",
+            "Merci beaucoup.", "Duo",
+            None, "Merci beaucoup.",
+            "Merci = thank you, beaucoup = very much."),
+    ])
+
+
+def _seed_unit1_review(db: Session, lesson_id: int):
+    db.add_all([
+        _ex(lesson_id, 1, "multiple_choice",
+            "What does 'Vous désirez ?' mean?", "Vous désirez ?", "Vikram",
+            {"choices": ["What would you like?", "Where is the café?", "How much is it?", "Thank you"]},
+            "What would you like?", "Waiters ask 'Vous désirez ?' when taking your order."),
+        _ex(lesson_id, 2, "word_bank",
+            "Tap what you hear", "Un café et de l'eau, s'il vous plaît.", "Duo",
+            {"words": ["Un", "café", "et", "de", "l'eau", "s'il", "vous", "plaît", "thé"],
+             "is_listening": True,
+             "audio_text": "Un café et de l'eau, s'il vous plaît.", "lang": "fr-FR"},
+            ["Un", "café", "et", "de", "l'eau", "s'il", "vous", "plaît"],
+            "De l'eau = some water."),
+        _ex(lesson_id, 3, "fill_blank",
+            "Je voudrais ___ pain, merci.", "du", "Lily",
+            {"choices": ["du", "de", "un", "la"],
+             "sentence": "Je voudrais ___ pain, merci."},
+            "du", "Du pain = some bread."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Bea",
+            {"left": ["un café", "un thé", "de rien", "et", "ou"],
+             "right": ["or", "and", "you're welcome", "a tea", "a coffee"]},
+            {"un café": "a coffee", "un thé": "a tea", "de rien": "you're welcome",
+             "et": "and", "ou": "or"}, None),
+        _ex(lesson_id, 5, "complete_chat",
+            "Complete the chat", "Merci beaucoup, monsieur !", "Zari",
+            {"speaker1": "Zari", "speaker1_text": "Merci beaucoup, monsieur !",
+             "choices": ["De rien, bonne journée !", "Un croissant, s'il vous plaît."]},
+            "De rien, bonne journée !",
+            "Respond politely to 'Merci beaucoup' with 'De rien'."),
+        _ex(lesson_id, 6, "type_answer",
+            "Write in French: Yes, I would like a coffee.",
+            "Oui, je voudrais un café.", "Duo",
+            None, "Oui, je voudrais un café.",
+            "Oui = yes, je voudrais = I would like."),
+    ])
+
+
 def _seed_greetings_exercises(db: Session, lesson_id: int):
     db.add_all([
         _ex(lesson_id, 1, "multiple_choice",
@@ -246,8 +315,9 @@ def _seed_greetings_exercises(db: Session, lesson_id: int):
             {"words": ["Hello", "how", "are", "you", "goodbye", "please"]},
             ["Hello", "how", "are", "you"], "Comment allez-vous = how are you."),
         _ex(lesson_id, 3, "fill_blank",
-            "Bonne ___, madame. (evening)", "Bonne nuit", "Zari",
-            {"choices": ["nuit", "journée", "matin", "après-midi"]},
+            "Bonne ___, madame.", "nuit", "Zari",
+            {"choices": ["nuit", "journée", "matin", "après-midi"],
+             "sentence": "Bonne ___, madame."},
             "nuit", "Bonne nuit = Good night."),
         _ex(lesson_id, 4, "match_pairs",
             "Tap the matching pairs", None, "Vikram",
@@ -263,6 +333,37 @@ def _seed_greetings_exercises(db: Session, lesson_id: int):
     ])
 
 
+def _seed_greetings_lesson2(db: Session, lesson_id: int):
+    db.add_all([
+        _ex(lesson_id, 1, "multiple_choice",
+            "What does 'Bonne journée !' mean?", "Bonne journée !", "Duo",
+            {"choices": ["Have a nice day!", "Good evening!", "See you tomorrow!", "How are you?"]},
+            "Have a nice day!", "Bonne journée = Have a nice day."),
+        _ex(lesson_id, 2, "word_bank",
+            "Write this in English: Salut, ça va bien ?",
+            "Hi, are you doing well?", "Junior",
+            {"words": ["Hi", "are", "you", "doing", "well", "good", "night"]},
+            ["Hi", "are", "you", "doing", "well"],
+            "Ça va bien ? = Are you doing well?"),
+        _ex(lesson_id, 3, "fill_blank",
+            "À ___, mon ami !", "bientôt", "Lin",
+            {"choices": ["bientôt", "bonjour", "merci", "salut"],
+             "sentence": "À ___, mon ami !"},
+            "bientôt", "À bientôt = See you soon."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Bea",
+            {"left": ["ça va", "à bientôt", "bonne soirée", "à demain"],
+             "right": ["see you tomorrow", "good evening", "see you soon", "I'm fine"]},
+            {"ça va": "I'm fine", "à bientôt": "see you soon",
+             "bonne soirée": "good evening", "à demain": "see you tomorrow"}, None),
+        _ex(lesson_id, 5, "type_answer",
+            "Write in French: Good evening, how are you?",
+            "Bonsoir, comment allez-vous ?", "Duo",
+            None, "Bonsoir, comment allez-vous ?",
+            "Bonsoir = good evening, comment allez-vous = how are you."),
+    ])
+
+
 def _seed_introductions_exercises(db: Session, lesson_id: int):
     db.add_all([
         _ex(lesson_id, 1, "multiple_choice",
@@ -274,10 +375,51 @@ def _seed_introductions_exercises(db: Session, lesson_id: int):
             "My name is Marie.", "Lily",
             {"words": ["My", "name", "is", "Marie", "I", "am", "called"]},
             ["My", "name", "is", "Marie"], "Je m'appelle = My name is."),
-        _ex(lesson_id, 3, "type_answer",
+        _ex(lesson_id, 3, "fill_blank",
+            "Comment ___ appelez-vous ?", "vous", "Vikram",
+            {"choices": ["vous", "tu", "je", "il"],
+             "sentence": "Comment ___ appelez-vous ?"},
+            "vous", "Comment vous appelez-vous = What is your name?"),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Zari",
+            {"left": ["je m'appelle", "enchanté", "et toi ?", "mon ami"],
+             "right": ["my friend", "and you?", "nice to meet you", "my name is"]},
+            {"je m'appelle": "my name is", "enchanté": "nice to meet you",
+             "et toi ?": "and you?", "mon ami": "my friend"}, None),
+        _ex(lesson_id, 5, "type_answer",
             "Write in French: Nice to meet you.",
             "Enchanté.", "Duo",
             None, "Enchanté.", "Enchanté = Nice to meet you."),
+    ])
+
+
+def _seed_introductions_lesson2(db: Session, lesson_id: int):
+    db.add_all([
+        _ex(lesson_id, 1, "multiple_choice",
+            "How do you say 'I am French'?", "Je suis français.", "Duo",
+            {"choices": ["Je suis français.", "Je m'appelle.", "J'habite à Paris.", "Enchanté."]},
+            "Je suis français.", "Je suis = I am."),
+        _ex(lesson_id, 2, "word_bank",
+            "Write this in English: J'habite à Paris.",
+            "I live in Paris.", "Bea",
+            {"words": ["I", "live", "in", "Paris", "work", "from", "France"]},
+            ["I", "live", "in", "Paris"], "J'habite à = I live in."),
+        _ex(lesson_id, 3, "fill_blank",
+            "Je ___ étudiant à Lyon.", "suis", "Junior",
+            {"choices": ["suis", "es", "est", "ai"],
+             "sentence": "Je ___ étudiant à Lyon."},
+            "suis", "Je suis = I am."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Lin",
+            {"left": ["je suis", "j'habite", "étudiant", "la France"],
+             "right": ["France", "student", "I live", "I am"]},
+            {"je suis": "I am", "j'habite": "I live",
+             "étudiant": "student", "la France": "France"}, None),
+        _ex(lesson_id, 5, "type_answer",
+            "Write in French: My name is Paul and I live in Paris.",
+            "Je m'appelle Paul et j'habite à Paris.", "Duo",
+            None, "Je m'appelle Paul et j'habite à Paris.",
+            "Et = and, j'habite à = I live in."),
     ])
 
 
@@ -293,11 +435,54 @@ def _seed_station_exercises(db: Session, lesson_id: int):
             {"words": ["A", "ticket", "to", "Paris", "please", "train", "for"]},
             ["A", "ticket", "to", "Paris", "please"],
             "Un billet pour = a ticket to."),
-        _ex(lesson_id, 3, "type_answer",
+        _ex(lesson_id, 3, "fill_blank",
+            "Le train part ___ quelle heure ?", "à", "Vikram",
+            {"choices": ["à", "en", "de", "sur"],
+             "sentence": "Le train part ___ quelle heure ?"},
+            "à", "À quelle heure = at what time."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Zari",
+            {"left": ["le train", "la gare", "le billet", "le quai"],
+             "right": ["the platform", "the ticket", "the station", "the train"]},
+            {"le train": "the train", "la gare": "the station",
+             "le billet": "the ticket", "le quai": "the platform"}, None),
+        _ex(lesson_id, 5, "type_answer",
             "Write in French: The train leaves at eight.",
             "Le train part à huit heures.", "Duo",
             None, "Le train part à huit heures.",
             "Part = leaves, heures = o'clock."),
+    ])
+
+
+def _seed_station_lesson2(db: Session, lesson_id: int):
+    db.add_all([
+        _ex(lesson_id, 1, "multiple_choice",
+            "What does 'aller-retour' mean?", "aller-retour", "Duo",
+            {"choices": ["Round-trip", "One-way", "Platform", "Delayed"]},
+            "Round-trip", "Un billet aller-retour = a round-trip ticket."),
+        _ex(lesson_id, 2, "word_bank",
+            "Tap what you hear", "Où est le quai numéro quatre ?", "Lin",
+            {"words": ["Où", "est", "le", "quai", "numéro", "quatre", "train", "gare"],
+             "is_listening": True,
+             "audio_text": "Où est le quai numéro quatre ?", "lang": "fr-FR"},
+            ["Où", "est", "le", "quai", "numéro", "quatre"],
+            "Où est = Where is."),
+        _ex(lesson_id, 3, "fill_blank",
+            "Je cherche ___ gare du Nord.", "la", "Bea",
+            {"choices": ["la", "le", "un", "les"],
+             "sentence": "Je cherche ___ gare du Nord."},
+            "la", "Gare is feminine: la gare."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Vikram",
+            {"left": ["aller-retour", "aller simple", "à droite", "à gauche"],
+             "right": ["to the left", "to the right", "one-way", "round-trip"]},
+            {"aller-retour": "round-trip", "aller simple": "one-way",
+             "à droite": "to the right", "à gauche": "to the left"}, None),
+        _ex(lesson_id, 5, "type_answer",
+            "Write in French: Where is the station, please?",
+            "Où est la gare, s'il vous plaît ?", "Duo",
+            None, "Où est la gare, s'il vous plaît ?",
+            "Où est = Where is."),
     ])
 
 
@@ -313,11 +498,53 @@ def _seed_routines_exercises(db: Session, lesson_id: int):
             {"words": ["I", "get", "up", "at", "seven", "o'clock", "go", "to", "bed"]},
             ["I", "get", "up", "at", "seven", "o'clock"],
             "Je me lève = I get up."),
-        _ex(lesson_id, 3, "type_answer",
+        _ex(lesson_id, 3, "fill_blank",
+            "Le matin, je prends ___ petit déjeuner.", "le", "Junior",
+            {"choices": ["le", "la", "les", "des"],
+             "sentence": "Le matin, je prends ___ petit déjeuner."},
+            "le", "Le petit déjeuner = breakfast."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Zari",
+            {"left": ["le matin", "le soir", "se lever", "se coucher"],
+             "right": ["to go to bed", "to get up", "the evening", "the morning"]},
+            {"le matin": "the morning", "le soir": "the evening",
+             "se lever": "to get up", "se coucher": "to go to bed"}, None),
+        _ex(lesson_id, 5, "type_answer",
             "Write in French: I go to bed at eleven.",
             "Je me couche à onze heures.", "Duo",
             None, "Je me couche à onze heures.",
             "Se coucher = to go to bed."),
+    ])
+
+
+def _seed_routines_lesson2(db: Session, lesson_id: int):
+    db.add_all([
+        _ex(lesson_id, 1, "multiple_choice",
+            "What does 'le soir' mean?", "le soir", "Duo",
+            {"choices": ["the evening", "the morning", "noon", "midnight"]},
+            "the evening", "Le soir = the evening."),
+        _ex(lesson_id, 2, "word_bank",
+            "Write this in English: Elle dîne à huit heures.",
+            "She has dinner at eight o'clock.", "Bea",
+            {"words": ["She", "has", "dinner", "at", "eight", "o'clock", "breakfast", "seven"]},
+            ["She", "has", "dinner", "at", "eight", "o'clock"],
+            "Dîner = to have dinner."),
+        _ex(lesson_id, 3, "fill_blank",
+            "Je ___ couche tôt ce soir.", "me", "Lin",
+            {"choices": ["me", "te", "se", "nous"],
+             "sentence": "Je ___ couche tôt ce soir."},
+            "me", "Je me couche = I go to bed."),
+        _ex(lesson_id, 4, "match_pairs",
+            "Tap the matching pairs", None, "Vikram",
+            {"left": ["tôt", "tard", "dîner", "dormir"],
+             "right": ["to sleep", "to have dinner", "late", "early"]},
+            {"tôt": "early", "tard": "late", "dîner": "to have dinner", "dormir": "to sleep"},
+            None),
+        _ex(lesson_id, 5, "type_answer",
+            "Write in French: I read a book in the evening.",
+            "Je lis un livre le soir.", "Duo",
+            None, "Je lis un livre le soir.",
+            "Je lis = I read, un livre = a book."),
     ])
 
 
@@ -406,14 +633,21 @@ def seed_database(db: Session) -> None:
                 station_l1, station_l2, routine_l1, routine_l2])
     db.flush()
 
-    # ── Exercises ─────────────────────────────────────────────────────────────
+    # ── Exercises (all 14 lessons seeded) ─────────────────────────────────────
     _seed_cafe_lesson1(db, cafe_l1.id)
     _seed_cafe_lesson2(db, cafe_l2.id)
     _seed_cafe_lesson3(db, cafe_l3.id)
     _seed_greetings_exercises(db, please_l1.id)
+    _seed_please_lesson2(db, please_l2.id)
+    _seed_unit1_review(db, review_l1.id)
+    _seed_greetings_exercises(db, greet_l1.id)
+    _seed_greetings_lesson2(db, greet_l2.id)
     _seed_introductions_exercises(db, intro_l1.id)
+    _seed_introductions_lesson2(db, intro_l2.id)
     _seed_station_exercises(db, station_l1.id)
+    _seed_station_lesson2(db, station_l2.id)
     _seed_routines_exercises(db, routine_l1.id)
+    _seed_routines_lesson2(db, routine_l2.id)
 
     # ── User Skill Progress ───────────────────────────────────────────────────
     # cafe_skill: 0 lessons done → active (first node, no pre-completed)

@@ -79,7 +79,10 @@ function SkillNode({ skill, unitColor, index, isFirstLocked }: {
   const xOffset     = WAVE_X[index % WAVE_X.length];
 
   return (
-    <div className="flex flex-col items-center" style={{ transform: `translateX(${xOffset}px)` }}>
+    <div
+      className={`relative flex flex-col items-center ${popoverOpen ? "z-50" : "z-10"}`}
+      style={{ transform: `translateX(${xOffset}px)` }}
+    >
       {/* JUMP HERE tooltip for first locked node of a new unit */}
       {isFirstLocked && !isActive && (
         <div className="flex flex-col items-center mb-3">

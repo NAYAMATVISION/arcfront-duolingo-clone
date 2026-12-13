@@ -12,7 +12,7 @@ const nunito = Nunito({
 
 export const metadata: Metadata = {
   title: "Duolingo",
-  description: "Learn Spanish for free",
+  description: "Learn French for free",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

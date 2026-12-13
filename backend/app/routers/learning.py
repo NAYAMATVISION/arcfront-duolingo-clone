@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies import get_current_user, get_current_user_id
 from app.models import (
     Achievement, Course, Lesson, Skill, Unit, User,
     UserAchievement, UserSkillProgress,
@@ -17,15 +18,6 @@ from app.schemas import (
 )
 
 router = APIRouter()
-
-CURRENT_USER_ID = 1  # Single-user app
-
-
-def _get_user(db: Session) -> User:
-    user = db.query(User).filter(User.id == CURRENT_USER_ID).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    return user
 
 
 def _progress_map(db: Session, user_id: int) -> dict:
@@ -42,13 +34,31 @@ def _skill_status(prog: UserSkillProgress | None) -> str:
 
 
 @router.get("/path", response_model=PathOut)
-def get_path(db: Session = Depends(get_db)):
+def get_path(
+    current_user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+):
     """Return full course → units → skills hierarchy with user progress."""
     course = db.query(Course).first()
     if not course:
         raise HTTPException(status_code=404, detail="No course found")
 
-    prog_map = _progress_map(db, CURRENT_USER_ID)
+    prog_map = _progress_map(db, current_user_id)
+    if not prog_map and course.units and course.units[0].skills:
+        first_skill = course.units[0].skills[0]
+        first_prog = UserSkillProgress(
+            user_id=current_user_id,
+            skill_id=first_skill.id,
+            completed_lessons=0,
+            crowns=0,
+            is_unlocked=True,
+            is_completed=False,
+        )
+        db.add(first_prog)
+        db.commit()
+        db.refresh(first_prog)
+        prog_map[first_skill.id] = first_prog
+
     units_out = []
 
     for unit in course.units:
@@ -82,14 +92,18 @@ def get_path(db: Session = Depends(get_db)):
 
 
 @router.get("/skills/{skill_id}/next-lesson", response_model=LessonWithExercises)
-def get_next_lesson(skill_id: int, db: Session = Depends(get_db)):
+def get_next_lesson(
+    skill_id: int,
+    current_user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+):
     """Return the next incomplete lesson with its exercises."""
     skill = db.query(Skill).filter(Skill.id == skill_id).first()
     if not skill:
         raise HTTPException(status_code=404, detail="Skill not found")
 
     prog = (db.query(UserSkillProgress)
-            .filter_by(user_id=CURRENT_USER_ID, skill_id=skill_id).first())
+            .filter_by(user_id=current_user_id, skill_id=skill_id).first())
 
     completed = prog.completed_lessons if prog else 0
     # If skill completed, return lesson 1 for review
@@ -147,14 +161,17 @@ def _check_achievements(db: Session, user: User) -> list[Achievement]:
 
 
 @router.post("/lessons/{lesson_id}/complete", response_model=LessonCompleteResponse)
-def complete_lesson(lesson_id: int, body: LessonCompleteRequest,
-                    db: Session = Depends(get_db)):
+def complete_lesson(
+    lesson_id: int,
+    body: LessonCompleteRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """Mark a lesson complete, update XP, streak, progress, and achievements."""
     lesson = db.query(Lesson).filter(Lesson.id == lesson_id).first()
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found")
 
-    user = _get_user(db)
     skill = db.query(Skill).filter(Skill.id == lesson.skill_id).first()
 
     # Streak logic
@@ -169,10 +186,10 @@ def complete_lesson(lesson_id: int, body: LessonCompleteRequest,
     user.total_xp += body.xp_earned
     user.daily_xp += body.xp_earned
 
-    # Leaderboard sync
+    # Leaderboard sync for legacy seeded row
     from app.models import LeaderboardEntry
     lb = (db.query(LeaderboardEntry)
-          .filter_by(is_current_user=True).first())
+          .filter_by(username=user.username).first())
     if lb:
         lb.weekly_xp += body.xp_earned
 

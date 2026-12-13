@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, LogOut } from "lucide-react";
 import { api } from "@/lib/api";
 import { useUser } from "@/context/UserContext";
 
@@ -103,7 +103,7 @@ const STATIC_NAV = [
 export function LeftSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { showToast, refreshUser, isDark, toggleTheme, displayName } = useUser();
+  const { showToast, refreshUser, isDark, toggleTheme, displayName, logout } = useUser();
   const [moreOpen, setMoreOpen] = useState(false);
   const [advancing, setAdvancing] = useState(false);
 
@@ -197,6 +197,14 @@ export function LeftSidebar() {
                     <path d="M6 9H12M9 6L12 9L9 12" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                   Landing Page Preview
+                </button>
+                <div className="border-t border-[#37464F]" />
+                <button
+                  onClick={() => { setMoreOpen(false); logout(); }}
+                  className="w-full flex items-center gap-3 px-4 py-3 text-sm font-extrabold text-[#FF4B4B] hover:bg-[#3A1A1A] transition-colors cursor-pointer"
+                >
+                  <LogOut size={18} />
+                  LOG OUT
                 </button>
               </div>
             )}

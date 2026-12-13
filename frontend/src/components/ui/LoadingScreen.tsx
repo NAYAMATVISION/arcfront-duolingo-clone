@@ -4,11 +4,11 @@ import React, { useEffect, useState } from "react";
 import { LoadingDuo } from "@/components/ui/DuoMascot";
 
 const FACTS = [
-  "Spanish is spoken by over 500 million people worldwide.",
-  "Duolingo teaches endangered languages, including Navajo and Hawaiian.",
+  "French is spoken by over 300 million people across five continents.",
+  "About 30% of modern English vocabulary comes directly from French.",
   "Practicing 10 minutes a day builds stronger memory than cramming.",
-  "Spanish is the 2nd most spoken language by native speakers.",
-  "Learning a language rewires your brain and delays cognitive aging.",
+  "French is an official language in 29 countries worldwide.",
+  "Learning a language rewires your brain and sharpens cognitive flexibility.",
 ];
 
 const NOTES = ["♪", "♫", "♩", "♬"];

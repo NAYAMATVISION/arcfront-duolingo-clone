@@ -1,10 +1,20 @@
 "use client";
 
 import React, {
-  createContext, useCallback, useContext,
-  useEffect, useRef, useState,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
 } from "react";
-import { api } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import {
+  api,
+  clearActiveUserId,
+  getActiveUserId,
+  setActiveUserId,
+} from "@/lib/api";
 import type { User } from "@/types/duolingo";
 
 interface Toast {
@@ -15,10 +25,14 @@ interface Toast {
 
 interface UserContextValue {
   user: User | null;
+  activeUserId: number;
   loading: boolean;
-  displayName: string;           // overrideable display name
+  displayName: string;
   setDisplayName: (n: string) => void;
   refreshUser: () => Promise<void>;
+  loginAsUser: (username: string, isSignup: boolean) => Promise<User>;
+  loginAsDemoLearner: () => Promise<User>;
+  logout: () => void;
   showToast: (message: string, type?: Toast["type"]) => void;
   heartModalOpen: boolean;
   setHeartModalOpen: (open: boolean) => void;
@@ -29,24 +43,26 @@ interface UserContextValue {
 
 const UserContext = createContext<UserContextValue | null>(null);
 
-const LS_NAME  = "duo_display_name";
+const LS_NAME = "duo_display_name";
 const LS_THEME = "duo_theme";
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser]                     = useState<User | null>(null);
-  const [loading, setLoading]               = useState(true);
-  const [toasts, setToasts]                 = useState<Toast[]>([]);
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [activeUserId, setActiveUserIdState] = useState<number>(1);
+  const [loading, setLoading] = useState(true);
+  const [toasts, setToasts] = useState<Toast[]>([]);
   const [heartModalOpen, setHeartModalOpen] = useState(false);
-  const [isDark, setIsDark]                 = useState(true);
-  const [displayName, setDisplayNameState]  = useState("Nayamat");
+  const [isDark, setIsDark] = useState(true);
+  const [displayName, setDisplayNameState] = useState("Nayamat");
   const toastId = useRef(0);
 
-  /* Hydrate from localStorage once on client */
+  /* Hydrate theme and activeUserId from localStorage once on client */
   useEffect(() => {
-    const savedName  = localStorage.getItem(LS_NAME);
     const savedTheme = localStorage.getItem(LS_THEME);
-    if (savedName)  setDisplayNameState(savedName);
     if (savedTheme) setIsDark(savedTheme === "dark");
+    const uid = Number(getActiveUserId()) || 1;
+    setActiveUserIdState(uid);
   }, []);
 
   /* Apply theme to <html> */
@@ -64,21 +80,59 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
+      const uid = Number(getActiveUserId()) || 1;
+      setActiveUserIdState(uid);
       const u = await api.getUser();
       setUser(u);
-    } catch { /* backend offline */ }
+      setDisplayNameState(u.display_name);
+    } catch {
+      /* backend offline */
+    }
   }, []);
 
   useEffect(() => {
     refreshUser().finally(() => setLoading(false));
   }, [refreshUser]);
 
-  /* Sync displayName from API user on first load if no override */
-  useEffect(() => {
-    if (user && !localStorage.getItem(LS_NAME)) {
-      setDisplayNameState(user.display_name);
+  const loginAsUser = useCallback(
+    async (username: string, isSignup: boolean): Promise<User> => {
+      const u = await api.loginOrRegister({
+        username,
+        display_name: username.trim(),
+        is_signup: isSignup,
+      });
+      setActiveUserId(u.id);
+      setActiveUserIdState(u.id);
+      setUser(u);
+      setDisplayNameState(u.display_name);
+      localStorage.setItem(LS_NAME, u.display_name);
+      return u;
+    },
+    []
+  );
+
+  const loginAsDemoLearner = useCallback(async (): Promise<User> => {
+    setActiveUserId(1);
+    setActiveUserIdState(1);
+    const u = await api.getUser();
+    setUser(u);
+    setDisplayNameState(u.display_name);
+    localStorage.setItem(LS_NAME, u.display_name);
+    return u;
+  }, []);
+
+  const logout = useCallback(() => {
+    clearActiveUserId();
+    try {
+      localStorage.removeItem(LS_NAME);
+    } catch {
+      // ignore
     }
-  }, [user]);
+    setActiveUserIdState(1);
+    setUser(null);
+    setDisplayNameState("Nayamat");
+    router.push("/welcome");
+  }, [router]);
 
   const showToast = useCallback(
     (message: string, type: Toast["type"] = "success") => {
@@ -90,21 +144,36 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <UserContext.Provider value={{
-      user, loading, displayName, setDisplayName,
-      refreshUser, showToast,
-      heartModalOpen, setHeartModalOpen, toasts,
-      isDark, toggleTheme,
-    }}>
+    <UserContext.Provider
+      value={{
+        user,
+        activeUserId,
+        loading,
+        displayName,
+        setDisplayName,
+        refreshUser,
+        loginAsUser,
+        loginAsDemoLearner,
+        logout,
+        showToast,
+        heartModalOpen,
+        setHeartModalOpen,
+        toasts,
+        isDark,
+        toggleTheme,
+      }}
+    >
       {children}
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 items-center pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
             className={`px-5 py-3 rounded-2xl font-bold text-white text-sm shadow-xl animate-bounce-in ${
-              t.type === "success" ? "bg-[#58CC02]"
-              : t.type === "error" ? "bg-[#FF4B4B]"
-              : "bg-[#49C0F8]"
+              t.type === "success"
+                ? "bg-[#58CC02]"
+                : t.type === "error"
+                ? "bg-[#FF4B4B]"
+                : "bg-[#49C0F8]"
             }`}
           >
             {t.message}

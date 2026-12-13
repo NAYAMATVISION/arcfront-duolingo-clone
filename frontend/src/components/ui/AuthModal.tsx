@@ -7,6 +7,7 @@ import { TactileButton } from "@/components/ui/TactileButton";
 import { DuoOwl } from "@/components/ui/DuoMascot";
 import { useUser } from "@/context/UserContext";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
+import { playLoadingJingle } from "@/lib/sounds";
 
 interface Props {
   mode: "signup" | "login";
@@ -14,32 +15,49 @@ interface Props {
 }
 
 export function AuthModal({ mode, onClose }: Props) {
-  const { setDisplayName, showToast } = useUser();
+  const { loginAsUser, loginAsDemoLearner, showToast } = useUser();
   const router = useRouter();
-  const [name, setName]         = useState("");
+  const [name, setName] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
-  const [ready, setReady]       = useState(false);
-
-  function startTransition(chosenName: string) {
-    setDisplayName(chosenName);
-    setTransitioning(true);
-  }
 
   /* Called by LoadingScreen once minDuration has elapsed */
   function handleReady() {
-    setReady(true);
     router.push("/");
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = name.trim();
-    if (!trimmed) { showToast("Please enter a name", "error"); return; }
-    startTransition(trimmed);
+    if (!trimmed) {
+      showToast("Please enter a name", "error");
+      return;
+    }
+    setSubmitting(true);
+    playLoadingJingle();
+    try {
+      await loginAsUser(trimmed, mode === "signup");
+      setTransitioning(true);
+    } catch {
+      showToast("Could not connect to backend. Is port 8001 running?", "error");
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDemoLogin() {
+    setSubmitting(true);
+    playLoadingJingle();
+    try {
+      await loginAsDemoLearner();
+      setTransitioning(true);
+    } catch {
+      showToast("Could not connect to backend. Is port 8001 running?", "error");
+      setSubmitting(false);
+    }
   }
 
   if (transitioning) {
-    return <LoadingScreen minDuration={1100} onReady={handleReady} />;
+    return <LoadingScreen minDuration={1000} onReady={handleReady} />;
   }
 
   return (
@@ -56,7 +74,11 @@ export function AuthModal({ mode, onClose }: Props) {
           <h2 className="text-xl font-black text-[#3C3C3C]">
             {mode === "signup" ? "Create a profile" : "Welcome back!"}
           </h2>
-          <button onClick={onClose} className="text-[#AFAFAF] hover:text-[#777777] transition-colors">
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-[#AFAFAF] hover:text-[#777777] transition-colors cursor-pointer"
+          >
             <X size={22} />
           </button>
         </div>
@@ -71,18 +93,19 @@ export function AuthModal({ mode, onClose }: Props) {
         {/* Custom name form */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-3 mb-4">
           <label className="text-xs font-black text-[#777777] uppercase tracking-widest">
-            Your display name
+            {mode === "signup" ? "Choose a learner name" : "Enter your learner name"}
           </label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Nayamat"
+            placeholder="e.g. Riya or Nayamat"
             maxLength={24}
+            disabled={submitting}
             className="w-full border-2 border-[#E5E5E5] rounded-xl px-4 py-3 text-sm font-bold text-[#3C3C3C] placeholder-[#AFAFAF] focus:outline-none focus:border-[#58CC02] transition-colors"
           />
-          <TactileButton variant="green" size="md" fullWidth>
-            {mode === "signup" ? "GET STARTED" : "LOG IN"}
+          <TactileButton variant="green" size="md" fullWidth disabled={submitting}>
+            {submitting ? "LOADING…" : mode === "signup" ? "GET STARTED" : "LOG IN"}
           </TactileButton>
         </form>
 
@@ -98,7 +121,8 @@ export function AuthModal({ mode, onClose }: Props) {
           variant="white"
           size="md"
           fullWidth
-          onClick={() => startTransition("Nayamat")}
+          disabled={submitting}
+          onClick={handleDemoLogin}
         >
           Continue as Demo Learner (Nayamat)
         </TactileButton>

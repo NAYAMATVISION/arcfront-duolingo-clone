@@ -1,12 +1,19 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Check, Flame, Sparkles, Volume2, X } from "lucide-react";
 import type { Exercise, Lesson, LessonCompleteResponse } from "@/types/duolingo";
+import { api } from "@/lib/api";
+import { useUser } from "@/context/UserContext";
 import { TactileButton } from "@/components/ui/TactileButton";
 import { BlueGem, FrenchFlag, TreasureChest } from "@/components/ui/DuolingoIcons";
 import { DuoOwl } from "@/components/ui/DuoMascot";
-import { playCorrectSound, playLessonCompleteSound, playTapSound } from "@/lib/sounds";
+import {
+  playBirdPopSound,
+  playCorrectSound,
+  playLessonCompleteSound,
+  playTapSound,
+} from "@/lib/sounds";
 import { speakFrench } from "@/lib/tts";
 import {
   formatCorrectAnswer,
@@ -119,13 +126,24 @@ export function PostLessonFlow({
   const [selectedGoal, setSelectedGoal] = useState<number>(14);
   const [animatedQuestXp, setAnimatedQuestXp] = useState<number>(prevDailyXp);
   const [chestOpened, setChestOpened] = useState(false);
+  const claimedGemsRef = useRef(false);
+  const { refreshUser } = useUser();
 
-  // Play celebratory fanfare on Step 1 entry
+  // Play celebratory fanfare + Duo pop on Step 1 entry
   useEffect(() => {
     playLessonCompleteSound();
+    const t = setTimeout(() => playBirdPopSound(), 320);
+    return () => clearTimeout(t);
   }, []);
 
-  // Animate Daily Quest progress bar & open gem chest in Step 5
+  // Play Duo bird pop when hopping onto French Score podium in Step 2
+  useEffect(() => {
+    if (step === 2) {
+      playBirdPopSound();
+    }
+  }, [step]);
+
+  // Animate Daily Quest progress bar & open gem chest + persist +20 Gems in Step 5
   useEffect(() => {
     if (step !== 5) return;
     setAnimatedQuestXp(prevDailyXp);
@@ -136,12 +154,19 @@ export function PostLessonFlow({
     const t2 = setTimeout(() => {
       setChestOpened(true);
       playCorrectSound();
+      if (!claimedGemsRef.current) {
+        claimedGemsRef.current = true;
+        api
+          .claimQuestGems()
+          .then(() => refreshUser())
+          .catch(() => {});
+      }
     }, 850);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [step, prevDailyXp, newDailyXp]);
+  }, [step, prevDailyXp, newDailyXp, refreshUser]);
 
   // Enter key advances steps when modal is closed
   useEffect(() => {

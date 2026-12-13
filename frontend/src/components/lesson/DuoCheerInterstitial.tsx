@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { TactileButton } from "@/components/ui/TactileButton";
-import { playComboSound, playTapSound } from "@/lib/sounds";
+import { playBirdPopSound, playTapSound } from "@/lib/sounds";
 
 interface DuoCheerInterstitialProps {
   message: string;
@@ -16,7 +16,7 @@ export function DuoCheerInterstitial({
   onContinue,
 }: DuoCheerInterstitialProps) {
   useEffect(() => {
-    playComboSound();
+    playBirdPopSound();
   }, []);
 
   useEffect(() => {

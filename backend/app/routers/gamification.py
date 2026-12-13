@@ -1,29 +1,30 @@
 """Gamification endpoints: user stats, hearts, leaderboard, achievements, debug."""
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Achievement, LeaderboardEntry, User, UserAchievement, UserSkillProgress
+from app.dependencies import get_current_user, get_current_user_id
+from app.models import (
+    Achievement,
+    LeaderboardEntry,
+    User,
+    UserAchievement,
+)
 from app.schemas import (
-    AchievementOut, HeartResponse, LeaderboardEntryOut,
-    RefillHeartsRequest, UserOut,
+    AchievementOut,
+    HeartResponse,
+    LeaderboardEntryOut,
+    RefillHeartsRequest,
+    UserOut,
 )
 
 router = APIRouter()
 
-CURRENT_USER_ID = 1
 MAX_HEARTS = 5
 HEART_REGEN_MINUTES = 30
 HEARTS_REFILL_COST = 350
-
-
-def _get_user(db: Session) -> User:
-    user = db.query(User).filter(User.id == CURRENT_USER_ID).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    return user
 
 
 def _apply_heart_regen(user: User) -> None:
@@ -41,9 +42,11 @@ def _apply_heart_regen(user: User) -> None:
 
 
 @router.get("/user", response_model=UserOut)
-def get_user(db: Session = Depends(get_db)):
+def get_user(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """Return current user profile with passive heart regeneration applied."""
-    user = _get_user(db)
     _apply_heart_regen(user)
     db.commit()
     db.refresh(user)
@@ -51,9 +54,11 @@ def get_user(db: Session = Depends(get_db)):
 
 
 @router.post("/user/lose-heart", response_model=HeartResponse)
-def lose_heart(db: Session = Depends(get_db)):
+def lose_heart(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """Decrement hearts by 1 (min 0)."""
-    user = _get_user(db)
     if user.hearts > 0:
         user.hearts -= 1
         user.hearts_updated_at = datetime.utcnow()
@@ -62,10 +67,25 @@ def lose_heart(db: Session = Depends(get_db)):
     return HeartResponse(hearts=user.hearts, gems=user.gems)
 
 
+@router.post("/user/claim-quest-gems", response_model=HeartResponse)
+def claim_quest_gems(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Award +20 gems for completing the post-lesson daily quest chest."""
+    user.gems += 20
+    db.commit()
+    db.refresh(user)
+    return HeartResponse(hearts=user.hearts, gems=user.gems)
+
+
 @router.post("/user/refill-hearts", response_model=HeartResponse)
-def refill_hearts(body: RefillHeartsRequest, db: Session = Depends(get_db)):
+def refill_hearts(
+    body: RefillHeartsRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """Refill hearts via gems (costs 350) or practice (+1 or full restore)."""
-    user = _get_user(db)
     if body.method == "gems":
         if user.gems < HEARTS_REFILL_COST:
             raise HTTPException(status_code=400, detail="Not enough gems")
@@ -81,48 +101,111 @@ def refill_hearts(body: RefillHeartsRequest, db: Session = Depends(get_db)):
     return HeartResponse(hearts=user.hearts, gems=user.gems)
 
 
+@router.post("/user/claim-quest-gems", response_model=HeartResponse)
+def claim_quest_gems(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Award +20 gems for completing the post-lesson daily quest chest."""
+    user.gems += 20
+    db.commit()
+    db.refresh(user)
+    return HeartResponse(hearts=user.hearts, gems=user.gems)
+
+
 @router.get("/leaderboard", response_model=list[LeaderboardEntryOut])
-def get_leaderboard(db: Session = Depends(get_db)):
-    """Return sorted Emerald League standings."""
-    entries = (db.query(LeaderboardEntry)
-               .order_by(LeaderboardEntry.weekly_xp.desc()).all())
-    result = []
-    for rank, entry in enumerate(entries, start=1):
-        result.append(LeaderboardEntryOut(
-            id=entry.id, rank=rank, username=entry.username,
-            display_name=entry.display_name, avatar_color=entry.avatar_color,
-            weekly_xp=entry.weekly_xp, league_name=entry.league_name,
-            is_current_user=entry.is_current_user,
-        ))
-    return result
+def get_leaderboard(
+    current_user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+):
+    """Return Emerald League combining all real users and mock league peers sorted by XP."""
+    real_users = db.query(User).all()
+    real_usernames = {u.username.lower() for u in real_users}
+
+    mock_peers = db.query(LeaderboardEntry).all()
+    combined = []
+
+    for u in real_users:
+        combined.append(
+            {
+                "id": u.id,
+                "username": u.username,
+                "display_name": u.display_name,
+                "avatar_color": u.avatar_color,
+                "weekly_xp": u.total_xp,
+                "league_name": "Emerald League",
+                "is_current_user": (u.id == current_user_id),
+            }
+        )
+
+    for peer in mock_peers:
+        if peer.username.lower() in real_usernames:
+            continue
+        combined.append(
+            {
+                "id": 10000 + peer.id,
+                "username": peer.username,
+                "display_name": peer.display_name,
+                "avatar_color": peer.avatar_color,
+                "weekly_xp": peer.weekly_xp,
+                "league_name": peer.league_name,
+                "is_current_user": False,
+            }
+        )
+
+    combined.sort(key=lambda item: (-item["weekly_xp"], not item["is_current_user"], item["id"]))
+
+    return [
+        LeaderboardEntryOut(
+            id=item["id"],
+            rank=rank,
+            username=item["username"],
+            display_name=item["display_name"],
+            avatar_color=item["avatar_color"],
+            weekly_xp=item["weekly_xp"],
+            league_name=item["league_name"],
+            is_current_user=item["is_current_user"],
+        )
+        for rank, item in enumerate(combined, start=1)
+    ]
 
 
 @router.get("/achievements", response_model=list[AchievementOut])
-def get_achievements(db: Session = Depends(get_db)):
+def get_achievements(
+    current_user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+):
     """Return all achievements with unlocked status for current user."""
     all_achievements = db.query(Achievement).all()
     unlocked_map = {
         ua.achievement_id: ua.unlocked_at
-        for ua in db.query(UserAchievement).filter_by(user_id=CURRENT_USER_ID).all()
+        for ua in db.query(UserAchievement).filter_by(user_id=current_user_id).all()
     }
     result = []
     for ach in all_achievements:
         unlocked_at = unlocked_map.get(ach.id)
-        result.append(AchievementOut(
-            id=ach.id, code=ach.code, title=ach.title,
-            description=ach.description, icon_name=ach.icon_name,
-            target_value=ach.target_value, category=ach.category,
-            is_unlocked=ach.id in unlocked_map,
-            unlocked_at=unlocked_at,
-        ))
+        result.append(
+            AchievementOut(
+                id=ach.id,
+                code=ach.code,
+                title=ach.title,
+                description=ach.description,
+                icon_name=ach.icon_name,
+                target_value=ach.target_value,
+                category=ach.category,
+                is_unlocked=ach.id in unlocked_map,
+                unlocked_at=unlocked_at,
+            )
+        )
     return result
 
 
 @router.post("/debug/advance-day")
-def advance_day(db: Session = Depends(get_db)):
+def advance_day(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """Shift last_active_date back 1 day and reset daily_xp so streak can increment."""
-    user = _get_user(db)
-    from datetime import date, timedelta
     if user.last_active_date:
         last = date.fromisoformat(user.last_active_date)
         user.last_active_date = (last - timedelta(days=1)).isoformat()

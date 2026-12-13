@@ -81,13 +81,20 @@ function CourseFlagDropdown() {
 export function RightSidebar() {
   const { user, heartModalOpen, setHeartModalOpen } = useUser();
   const [leaders, setLeaders] = useState<LeaderboardEntry[]>([]);
+  const [currentRank, setCurrentRank] = useState<number | string>("—");
 
   useEffect(() => {
-    api.getLeaderboard().then((d) => setLeaders(d.slice(0, 3))).catch(() => {});
-  }, []);
+    api
+      .getLeaderboard()
+      .then((d) => {
+        setLeaders(d.slice(0, 3));
+        const me = d.find((e) => e.is_current_user);
+        setCurrentRank(me ? me.rank : "—");
+      })
+      .catch(() => {});
+  }, [user?.id, user?.total_xp]);
 
   const dailyPct = user ? Math.min(100, Math.round((user.daily_xp / user.daily_goal_xp) * 100)) : 0;
-  const currentRank = leaders.find((e) => e.is_current_user)?.rank ?? "—";
 
   const cardClass = "border-2 border-[#37464F] bg-[#202F36] rounded-2xl";
 
