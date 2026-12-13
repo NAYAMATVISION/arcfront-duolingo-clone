@@ -1,9 +1,13 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AuthModal } from "@/components/ui/AuthModal";
 import { TactileButton } from "@/components/ui/TactileButton";
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
+import { useUser } from "@/context/UserContext";
+import { playLoadingJingle } from "@/lib/sounds";
 
 /* ── Site-language data ──────────────────────────────────────────────── */
 const SITE_LANGS = [
@@ -406,9 +410,13 @@ function SiteLangPopover({ selected, onSelect, onClose }: {
 
 /* ── Main WelcomePage ────────────────────────────────────────────────── */
 export default function WelcomePage() {
+  const router = useRouter();
+  const { loginAsDemoLearner, showToast } = useUser();
   const [modal, setModal] = useState<"signup" | "login" | null>(null);
   const [siteLang, setSiteLang] = useState("en");
   const [langOpen, setLangOpen] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoTransitioning, setDemoTransitioning] = useState(false);
   const carouselRef = useRef<HTMLDivElement>(null);
 
   const selectedLang = SITE_LANGS.find((l) => l.code === siteLang) ?? SITE_LANGS[5];
@@ -416,6 +424,22 @@ export default function WelcomePage() {
   function scrollCarousel(dir: "left" | "right") {
     if (!carouselRef.current) return;
     carouselRef.current.scrollBy({ left: dir === "right" ? 220 : -220, behavior: "smooth" });
+  }
+
+  async function handleQuickDemo() {
+    setDemoLoading(true);
+    playLoadingJingle();
+    try {
+      await loginAsDemoLearner();
+      setDemoTransitioning(true);
+    } catch {
+      showToast("Could not connect to backend. Is port 8001 running?", "error");
+      setDemoLoading(false);
+    }
+  }
+
+  if (demoTransitioning) {
+    return <LoadingScreen minDuration={1000} onReady={() => router.push("/")} />;
   }
 
   return (
@@ -526,6 +550,14 @@ export default function WelcomePage() {
               <TactileButton variant="white" size="lg" fullWidth onClick={() => setModal("login")}>
                 I ALREADY HAVE AN ACCOUNT
               </TactileButton>
+              <button
+                type="button"
+                disabled={demoLoading}
+                onClick={handleQuickDemo}
+                className="mt-1 text-xs font-extrabold uppercase tracking-wider text-[#1CB0F6] hover:text-[#33BBFF] py-2 rounded-xl hover:bg-[#DDF4FF]/60 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {demoLoading ? "LOADING DEMO…" : "Continue as Demo Learner (Nayamat)"}
+              </button>
             </div>
           </div>
         </main>

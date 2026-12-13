@@ -25,7 +25,7 @@ interface Toast {
 
 interface UserContextValue {
   user: User | null;
-  activeUserId: number;
+  activeUserId: number | null;
   loading: boolean;
   displayName: string;
   setDisplayName: (n: string) => void;
@@ -49,7 +49,7 @@ const LS_THEME = "duo_theme";
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
-  const [activeUserId, setActiveUserIdState] = useState<number>(1);
+  const [activeUserId, setActiveUserIdState] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [heartModalOpen, setHeartModalOpen] = useState(false);
@@ -57,15 +57,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const [displayName, setDisplayNameState] = useState("Nayamat");
   const toastId = useRef(0);
 
-  /* Hydrate theme and activeUserId from localStorage once on client */
+  /* Apply theme to <html> */
   useEffect(() => {
     const savedTheme = localStorage.getItem(LS_THEME);
     if (savedTheme) setIsDark(savedTheme === "dark");
-    const uid = Number(getActiveUserId()) || 1;
-    setActiveUserIdState(uid);
   }, []);
 
-  /* Apply theme to <html> */
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
     localStorage.setItem(LS_THEME, isDark ? "dark" : "light");
@@ -79,9 +76,21 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshUser = useCallback(async () => {
+    const rawId = getActiveUserId();
+    if (!rawId) {
+      setActiveUserIdState(null);
+      setUser(null);
+      return;
+    }
+    const uid = Number(rawId);
+    if (!uid || Number.isNaN(uid)) {
+      clearActiveUserId();
+      setActiveUserIdState(null);
+      setUser(null);
+      return;
+    }
+    setActiveUserIdState(uid);
     try {
-      const uid = Number(getActiveUserId()) || 1;
-      setActiveUserIdState(uid);
       const u = await api.getUser();
       setUser(u);
       setDisplayNameState(u.display_name);
@@ -90,6 +99,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  /* Hydrate activeUserId from localStorage once on client; do NOT default to "1" */
   useEffect(() => {
     refreshUser().finally(() => setLoading(false));
   }, [refreshUser]);
@@ -112,7 +122,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   );
 
   const loginAsDemoLearner = useCallback(async (): Promise<User> => {
-    setActiveUserId(1);
+    setActiveUserId("1");
     setActiveUserIdState(1);
     const u = await api.getUser();
     setUser(u);
@@ -128,10 +138,10 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-    setActiveUserIdState(1);
+    setActiveUserIdState(null);
     setUser(null);
     setDisplayNameState("Nayamat");
-    router.push("/welcome");
+    router.replace("/welcome");
   }, [router]);
 
   const showToast = useCallback(

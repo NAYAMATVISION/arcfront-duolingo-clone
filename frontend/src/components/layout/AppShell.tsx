@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useUser } from "@/context/UserContext";
 import { LeftSidebar } from "./LeftSidebar";
 import { RightSidebar } from "./RightSidebar";
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import {
   BlueGem,
   FrenchFlag,
@@ -14,17 +15,29 @@ import {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, loading, refreshUser, setHeartModalOpen } = useUser();
+  const router = useRouter();
+  const { user, activeUserId, loading, refreshUser, setHeartModalOpen } = useUser();
   const isLessonRoute = pathname?.startsWith("/lesson");
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (loading) return;
+    if (activeUserId === null) {
+      if (pathname !== "/welcome") {
+        router.replace("/welcome");
+      }
+      return;
+    }
+    if (!user) {
       void refreshUser();
     }
-  }, [loading, user, refreshUser]);
+  }, [loading, activeUserId, user, pathname, router, refreshUser]);
 
   if (isLessonRoute) {
     return <>{children}</>;
+  }
+
+  if (loading || activeUserId === null) {
+    return <LoadingScreen minDuration={0} />;
   }
 
   return (

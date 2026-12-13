@@ -68,7 +68,13 @@ const ENCOURAGEMENTS = ["Awesome!", "Excellent!", "Nicely done!"];
 function LessonPlayer() {
   const params = useParams<{ skillId: string }>();
   const router = useRouter();
-  const { user, refreshUser, showToast } = useUser();
+  const {
+    user,
+    activeUserId,
+    loading: userLoading,
+    refreshUser,
+    showToast,
+  } = useUser();
 
   const skillId = Number(params?.skillId);
 
@@ -112,8 +118,13 @@ function LessonPlayer() {
   const completionTriggeredRef = useRef(false);
   const prevDailyXpRef = useRef<number | null>(null);
 
-  /* ── Load lesson ─────────────────────────────────────────────────────── */
+  /* ── Redirect unauthenticated visitors & load lesson ─────────────────── */
   useEffect(() => {
+    if (userLoading) return;
+    if (activeUserId === null) {
+      router.replace("/welcome");
+      return;
+    }
     if (!skillId || Number.isNaN(skillId)) {
       setError("Invalid skill ID.");
       setLoading(false);
@@ -128,7 +139,7 @@ function LessonPlayer() {
         setError("Could not load this lesson. Make sure the backend is running on port 8001.")
       )
       .finally(() => setLoading(false));
-  }, [skillId]);
+  }, [skillId, userLoading, activeUserId, router]);
 
   // Capture initial daily XP once user is loaded
   useEffect(() => {
@@ -462,7 +473,7 @@ function LessonPlayer() {
   ]);
 
   /* ── Loading & Error Views ──────────────────────────────────────────── */
-  if (loading || !minDone) {
+  if (userLoading || activeUserId === null || loading || !minDone) {
     return <LoadingScreen minDuration={800} onReady={() => setMinDone(true)} />;
   }
 

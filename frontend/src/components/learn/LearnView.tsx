@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Lock, Star, Headphones, Trophy, ArrowUp } from "lucide-react";
 import { api } from "@/lib/api";
+import { useUser } from "@/context/UserContext";
 import type { CoursePath, Skill, Unit } from "@/types/duolingo";
 import { TactileButton } from "@/components/ui/TactileButton";
 import { GuidebookModal } from "@/components/ui/GuidebookModal";
@@ -269,6 +270,7 @@ function UnitSection({ unit, sectionIndex }: { unit: Unit; sectionIndex: number 
 
 /* ── LearnView ───────────────────────────────────────────────────────── */
 export function LearnView() {
+  const { activeUserId, loading: userLoading } = useUser();
   const [path, setPath] = useState<CoursePath | null>(null);
   const [loading, setLoading] = useState(true);
   const [minDone, setMinDone]   = useState(false);
@@ -276,11 +278,13 @@ export function LearnView() {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
+    if (userLoading || activeUserId === null) return;
+    setLoading(true);
     api.getPath()
       .then(setPath)
       .catch(() => setError("Could not load course. Is the backend running on port 8001?"))
       .finally(() => setLoading(false));
-  }, []);
+  }, [userLoading, activeUserId]);
 
   useEffect(() => {
     function onScroll() { setShowScrollTop(window.scrollY > 400); }

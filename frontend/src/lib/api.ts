@@ -9,14 +9,15 @@ import type {
 } from "@/types/duolingo";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001/api";
-export const ACTIVE_USER_STORAGE_KEY = "duo_active_user_id";
+export const ACTIVE_USER_STORAGE_KEY = "activeUserId";
 
-export function getActiveUserId(): string {
-  if (typeof window === "undefined") return "1";
+export function getActiveUserId(): string | null {
+  if (typeof window === "undefined") return null;
   try {
-    return localStorage.getItem(ACTIVE_USER_STORAGE_KEY) || "1";
+    const val = localStorage.getItem(ACTIVE_USER_STORAGE_KEY);
+    return val && val.trim() ? val.trim() : null;
   } catch {
-    return "1";
+    return null;
   }
 }
 
@@ -45,17 +46,22 @@ async function request<T>(
 ): Promise<T> {
   const uid = getActiveUserId();
   const separator = path.includes("?") ? "&" : "?";
-  const url = options?.skipUserParam
-    ? `${BASE}${path}`
-    : `${BASE}${path}${separator}user_id=${encodeURIComponent(uid)}`;
+  const url =
+    options?.skipUserParam || !uid
+      ? `${BASE}${path}`
+      : `${BASE}${path}${separator}user_id=${encodeURIComponent(uid)}`;
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(init?.headers as Record<string, string> | undefined),
+  };
+  if (uid && !options?.skipUserParam) {
+    headers["X-User-Id"] = uid;
+  }
 
   const res = await fetch(url, {
     ...init,
-    headers: {
-      "Content-Type": "application/json",
-      "X-User-Id": uid,
-      ...(init?.headers ?? {}),
-    },
+    headers,
   });
   if (!res.ok) {
     const text = await res.text();
